@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ADG Campo">
+<meta name="theme-color" content="#0d2b1a">
+<title>ADG Campo — Registro CDAR</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap');
+
+  :root {
+    --verde:     #1a5c32;
+    --verde-vivo:#2d8a50;
+    --verde-luz: #4db876;
+    --crema:     #f5f0e8;
+    --tierra:    #8b6914;
+    --fondo:     #0d1f14;
+    --fondo2:    #152a1c;
+    --fondo3:    #1c3524;
+    --borde:     rgba(77,184,118,0.18);
+    --texto:     #e8f5ec;
+    --texto2:    #8fba9a;
+    --rojo:      #e05555;
+    --amarillo:  #e8b84b;
+    --r: 14px;
+    --r2: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  /* ── PANTALLA DE INICIO ── */
+  #pantalla-inicio {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    background: radial-gradient(ellipse at 30% 20%, rgba(45,138,80,0.18) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(26,92,50,0.25) 0%, transparent 55%),
+                var(--fondo);
+    text-align: center;
+    gap: 0;
+  }
+
+  .logo-wrap {
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, var(--verde-vivo), var(--verde-luz));
+    border-radius: 24px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 24px;
+    box-shadow: 0 0 40px rgba(77,184,118,0.3);
+  }
+
+  .logo-wrap svg { width: 44px; height: 44px; }
+
+  h1.app-titulo {
+    font-size: 28px; font-weight: 600; letter-spacing: -0.5px;
+    color: var(--texto); margin-bottom: 6px;
+  }
+
+  .app-sub {
+    font-size: 13px; color: var(--texto2); font-weight: 300;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    margin-bottom: 40px;
+  }
+
+  .btn-primario {
+    width: 100%; max-width: 320px;
+    padding: 18px 24px;
+    background: linear-gradient(135deg, var(--verde-vivo), var(--verde-luz));
+    color: #fff; font-family: 'Sora', sans-serif;
+    font-size: 16px; font-weight: 600;
+    border: none; border-radius: var(--r2);
+    cursor: pointer; letter-spacing: 0.01em;
+    box-shadow: 0 8px 32px rgba(45,138,80,0.4);
+    transition: transform .15s, box-shadow .15s;
+    margin-bottom: 12px;
+  }
+  .btn-primario:active { transform: scale(0.97); box-shadow: 0 4px 16px rgba(45,138,80,0.3); }
+
+  .btn-secundario {
+    width: 100%; max-width: 320px;
+    padding: 16px 24px;
+    background: transparent;
+    color: var(--texto2); font-family: 'Sora', sans-serif;
+    font-size: 14px; font-weight: 400;
+    border: 1px solid var(--borde); border-radius: var(--r2);
+    cursor: pointer;
+    transition: border-color .15s, color .15s;
+  }
+  .btn-secundario:active { border-color: var(--verde-luz); color: var(--texto); }
+
+  .stats-row {
+    display: flex; gap: 16px; margin-top: 40px;
+    width: 100%; max-width: 320px;
+  }
+  .stat-card {
+    flex: 1; background: var(--fondo2);
+    border: 1px solid var(--borde); border-radius: var(--r);
+    padding: 14px 12px; text-align: center;
+  }
+  .stat-num { font-size: 24px; font-weight: 600; color: var(--verde-luz); font-family: 'DM Mono', monospace; }
+  .stat-lbl { font-size: 10px; color: var(--texto2); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+
+  /* ── APP PRINCIPAL ── */
+  #app { display: none; flex-direction: column; min-height: 100dvh; }
+
+  /* Header */
+  .header {
+    background: var(--fondo2);
+    border-bottom: 1px solid var(--borde);
+    padding: 16px 20px 14px;
+    display: flex; align-items: center; gap: 12px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-back {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--fondo3); border: 1px solid var(--borde);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .header-info { flex: 1; }
+  .header-titulo { font-size: 15px; font-weight: 600; }
+  .header-sub { font-size: 11px; color: var(--texto2); margin-top: 1px; }
+  .header-paso {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; color: var(--verde-luz);
+    background: rgba(77,184,118,0.12);
+    padding: 4px 10px; border-radius: 99px;
+  }
+
+  /* Barra de progreso */
+  .progreso-wrap { padding: 12px 20px; background: var(--fondo2); border-bottom: 1px solid var(--borde); }
+  .progreso-track { height: 4px; background: var(--fondo3); border-radius: 99px; overflow: hidden; }
+  .progreso-fill { height: 100%; background: linear-gradient(90deg, var(--verde-vivo), var(--verde-luz)); border-radius: 99px; transition: width .4s ease; }
+  .progreso-etiquetas { display: flex; justify-content: space-between; margin-top: 8px; }
+  .prog-et { font-size: 10px; color: var(--texto2); }
+  .prog-et.activo { color: var(--verde-luz); font-weight: 500; }
+
+  /* Contenido de secciones */
+  .seccion { display: none; flex-direction: column; flex: 1; padding: 20px; gap: 16px; overflow-y: auto; padding-bottom: 100px; }
+  .seccion.activa { display: flex; }
+
+  .seccion-titulo {
+    font-size: 20px; font-weight: 600; letter-spacing: -0.3px;
+    margin-bottom: 4px;
+  }
+  .seccion-desc { font-size: 13px; color: var(--texto2); line-height: 1.6; }
+
+  /* Campos */
+  .campo { display: flex; flex-direction: column; gap: 8px; }
+  .campo-label {
+    font-size: 13px; font-weight: 500; color: var(--texto);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .campo-label .req { color: var(--rojo); font-size: 14px; }
+  .campo-hint { font-size: 11px; color: var(--texto2); line-height: 1.5; margin-top: -4px; }
+
+  input[type=text], input[type=number], input[type=date], select, textarea {
+    width: 100%;
+    background: var(--fondo2);
+    border: 1px solid var(--borde);
+    border-radius: var(--r);
+    color: var(--texto);
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    padding: 14px 16px;
+    outline: none;
+    transition: border-color .15s;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--verde-luz); }
+  input::placeholder, textarea::placeholder { color: rgba(143,186,154,0.4); }
+  select option { background: var(--fondo2); }
+  textarea { resize: none; min-height: 90px; line-height: 1.5; }
+
+  /* Toggle sí/no */
+  .toggle-grupo { display: flex; gap: 8px; }
+  .toggle-btn {
+    flex: 1; padding: 13px 8px;
+    background: var(--fondo2); border: 1px solid var(--borde);
+    border-radius: var(--r); color: var(--texto2);
+    font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 500;
+    cursor: pointer; text-align: center; transition: all .15s;
+  }
+  .toggle-btn.activo-si  { background: rgba(45,138,80,0.2); border-color: var(--verde-luz); color: var(--verde-luz); }
+  .toggle-btn.activo-no  { background: rgba(224,85,85,0.15); border-color: var(--rojo); color: var(--rojo); }
+  .toggle-btn.activo-ns  { background: rgba(232,184,75,0.15); border-color: var(--amarillo); color: var(--amarillo); }
+
+  /* Opciones de selección */
+  .opciones { display: flex; flex-direction: column; gap: 8px; }
+  .opcion-btn {
+    padding: 14px 16px;
+    background: var(--fondo2); border: 1px solid var(--borde);
+    border-radius: var(--r); color: var(--texto2);
+    font-family: 'Sora', sans-serif; font-size: 14px;
+    cursor: pointer; text-align: left; transition: all .15s;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .opcion-btn .check { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--borde); flex-shrink: 0; transition: all .15s; display: flex; align-items: center; justify-content: center; }
+  .opcion-btn.activo { background: rgba(45,138,80,0.15); border-color: var(--verde-luz); color: var(--texto); }
+  .opcion-btn.activo .check { background: var(--verde-luz); border-color: var(--verde-luz); }
+  .opcion-btn.activo .check::after { content: ''; width: 6px; height: 6px; background: #fff; border-radius: 50%; }
+
+  /* GPS especial */
+  .gps-box {
+    background: var(--fondo2); border: 1px solid var(--borde);
+    border-radius: var(--r2); padding: 20px;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    text-align: center;
+  }
+  .gps-icono {
+    width: 56px; height: 56px; border-radius: 16px;
+    background: rgba(45,138,80,0.2); border: 1px solid rgba(77,184,118,0.3);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .gps-status { font-size: 13px; color: var(--texto2); line-height: 1.5; }
+  .gps-coords {
+    font-family: 'DM Mono', monospace; font-size: 12px;
+    color: var(--verde-luz); background: rgba(77,184,118,0.08);
+    padding: 8px 14px; border-radius: 8px; width: 100%;
+    text-align: center; display: none;
+  }
+  .gps-puntos {
+    display: flex; flex-wrap: wrap; gap: 4px; width: 100%; justify-content: center;
+  }
+  .gps-punto-tag {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    background: rgba(45,138,80,0.2); color: var(--verde-luz);
+    padding: 3px 8px; border-radius: 99px; border: 1px solid rgba(77,184,118,0.2);
+  }
+
+  .btn-gps {
+    width: 100%; padding: 16px;
+    background: rgba(45,138,80,0.2); border: 1px solid rgba(77,184,118,0.4);
+    border-radius: var(--r); color: var(--verde-luz);
+    font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all .15s;
+  }
+  .btn-gps:active { background: rgba(45,138,80,0.35); }
+  .btn-gps.grabando { background: rgba(224,85,85,0.15); border-color: var(--rojo); color: var(--rojo); }
+
+  /* Nota informativa */
+  .nota-info {
+    background: rgba(232,184,75,0.08); border: 1px solid rgba(232,184,75,0.25);
+    border-radius: var(--r); padding: 14px 16px;
+    font-size: 12px; color: rgba(232,184,75,0.9); line-height: 1.6;
+    display: flex; gap: 10px;
+  }
+  .nota-info-icono { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  .nota-critica {
+    background: rgba(224,85,85,0.08); border: 1px solid rgba(224,85,85,0.25);
+    border-radius: var(--r); padding: 14px 16px;
+    font-size: 12px; color: rgba(224,85,85,0.9); line-height: 1.6;
+    display: flex; gap: 10px;
+  }
+
+  /* Foto */
+  .foto-btn {
+    width: 100%; padding: 20px;
+    background: var(--fondo2); border: 1.5px dashed var(--borde);
+    border-radius: var(--r2); color: var(--texto2);
+    font-family: 'Sora', sans-serif; font-size: 14px;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    transition: border-color .15s;
+  }
+  .foto-btn:active { border-color: var(--verde-luz); }
+  .foto-preview { width: 100%; border-radius: var(--r); display: none; }
+
+  /* Footer navegación */
+  .footer-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--fondo2); border-top: 1px solid var(--borde);
+    padding: 12px 20px; padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    display: flex; gap: 10px; z-index: 100;
+  }
+  .btn-nav {
+    flex: 1; padding: 14px;
+    border-radius: var(--r); font-family: 'Sora', sans-serif;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    border: none; transition: all .15s;
+  }
+  .btn-nav-anterior {
+    background: var(--fondo3); color: var(--texto2);
+    border: 1px solid var(--borde);
+  }
+  .btn-nav-siguiente {
+    background: linear-gradient(135deg, var(--verde-vivo), var(--verde-luz));
+    color: #fff; box-shadow: 0 4px 16px rgba(45,138,80,0.35);
+  }
+  .btn-nav-siguiente:active { transform: scale(0.98); }
+
+  /* Lista de registros */
+  .registro-card {
+    background: var(--fondo2); border: 1px solid var(--borde);
+    border-radius: var(--r2); padding: 16px 18px;
+    display: flex; align-items: center; gap: 14px;
+    cursor: pointer; transition: border-color .15s;
+  }
+  .registro-card:active { border-color: var(--verde-luz); }
+  .registro-icono {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: rgba(45,138,80,0.2); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .registro-info { flex: 1; }
+  .registro-nombre { font-size: 14px; font-weight: 600; }
+  .registro-meta { font-size: 11px; color: var(--texto2); margin-top: 3px; font-family: 'DM Mono', monospace; }
+  .registro-badge {
+    font-size: 10px; padding: 3px 8px; border-radius: 99px; font-weight: 500;
+  }
+  .badge-completo { background: rgba(45,138,80,0.2); color: var(--verde-luz); }
+  .badge-borrador { background: rgba(232,184,75,0.15); color: var(--amarillo); }
+
+  /* Animación de entrada */
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .seccion.activa { animation: slideUp .25s ease; }
+
+  /* Pulso GPS */
+  @keyframes pulso { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .grabando-pulso { animation: pulso 1s ease-in-out infinite; }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--borde); margin: 4px 0; }
+
+  /* Sección completa indicator */
+  .sec-completa {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(45,138,80,0.1); border: 1px solid rgba(77,184,118,0.2);
+    border-radius: var(--r); padding: 10px 14px;
+    font-size: 12px; color: var(--verde-luz); margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ PANTALLA DE INICIO ══ -->
+<div id="pantalla-inicio">
+  <div class="logo-wrap">
+    <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M22 6C22 6 10 14 10 24C10 30.627 15.373 36 22 36C28.627 36 34 30.627 34 24C34 14 22 6 22 6Z" fill="white" fill-opacity="0.9"/>
+      <path d="M22 14V30M15 21L22 14L29 21" stroke="#1a5c32" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <h1 class="app-titulo">ADG Campo</h1>
+  <div class="app-sub">Registro CDAR · AgroDignity</div>
+
+  <button class="btn-primario" onclick="iniciarRegistro()">
+    + Nueva finca
+  </button>
+  <button class="btn-secundario" onclick="verRegistros()">
+    Ver registros guardados
+  </button>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-total">0</div>
+      <div class="stat-lbl">Fincas</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-sync">0</div>
+      <div class="stat-lbl">Sincronizadas</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-pend">0</div>
+      <div class="stat-lbl">Pendientes</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP PRINCIPAL ══ -->
+<div id="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-back" onclick="volverInicio()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M10 12L6 8L10 4" stroke="#8fba9a" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="header-info">
+      <div class="header-titulo" id="header-titulo">Nueva finca</div>
+      <div class="header-sub" id="header-sub">Registro CDAR</div>
+    </div>
+    <div class="header-paso" id="header-paso">1 / 6</div>
+  </div>
+
+  <!-- Progreso -->
+  <div class="progreso-wrap">
+    <div class="progreso-track">
+      <div class="progreso-fill" id="progreso-fill" style="width:16.6%"></div>
+    </div>
+    <div class="progreso-etiquetas">
+      <span class="prog-et activo" id="pet-0">Inicio</span>
+      <span class="prog-et" id="pet-1">GPS</span>
+      <span class="prog-et" id="pet-2">Cultivo</span>
+      <span class="prog-et" id="pet-3">Social</span>
+      <span class="prog-et" id="pet-4">FDRL</span>
+      <span class="prog-et" id="pet-5">Cierre</span>
+    </div>
+  </div>
+
+  <!-- ── SECCIÓN 0: INICIO ── -->
+  <div class="seccion activa" id="sec-0">
+    <div class="seccion-titulo">Bienvenido</div>
+    <div class="seccion-desc">Complete el registro de la finca. Los datos se guardan en el teléfono aunque no haya señal.</div>
+
+    <div class="campo">
+      <label class="campo-label">Nombre del productor/a <span class="req">*</span></label>
+      <input type="text" id="nombre_productor" placeholder="Nombre completo">
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">Número de identidad</label>
+      <input type="text" id="identidad" placeholder="Cédula de identidad">
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">Nombre de la finca <span class="req">*</span></label>
+      <input type="text" id="nombre_finca" placeholder="Ej: Finca Los Zahares">
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">Cooperativa</label>
+      <select id="cooperativa">
+        <option value="">Seleccionar...</option>
+        <option value="comsa">COMSA</option>
+        <option value="copraul">COPRAUL</option>
+        <option value="otras">Otra cooperativa</option>
+        <option value="independiente">Productor independiente</option>
+      </select>
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">Nombre del técnico <span class="req">*</span></label>
+      <input type="text" id="tecnico" placeholder="Quien levanta el registro">
+    </div>
+
+    <div class="nota-info">
+      <div class="nota-info-icono">ℹ</div>
+      <div>Sus datos le pertenecen. Con el FDRL recibirá EUR 8.80 por año. Puede retirar su consentimiento en cualquier momento.</div>
+    </div>
+  </div>
+
+  <!-- ── SECCIÓN 1: GPS ── -->
+  <div class="seccion" id="sec-1">
+    <div class="seccion-titulo">Polígono GPS</div>
+    <div class="seccion-desc">Camine el perímetro completo de la finca. El teléfono registra cada punto.</div>
+
+    <div class="gps-box">
+      <div class="gps-icono">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <circle cx="14" cy="14" r="5" fill="#4db876"/>
+          <circle cx="14" cy="14" r="9" stroke="#4db876" stroke-width="1.5" stroke-opacity="0.4"/>
+          <line x1="14" y1="2" x2="14" y2="6" stroke="#4db876" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="14" y1="22" x2="14" y2="26" stroke="#4db876" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="2" y1="14" x2="6" y2="14" stroke="#4db876" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="22" y1="14" x2="26" y2="14" stroke="#4db876" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="gps-status" id="gps-status">Presione el botón para iniciar la captura del perímetro</div>
+      <div class="gps-coords" id="gps-coords">—</div>
+      <div class="gps-puntos" id="gps-puntos"></div>
+    </div>
+
+    <button class="btn-gps" id="btn-gps" onclick="toggleGPS()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <circle cx="9" cy="9" r="3.5" fill="currentColor"/>
+        <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
+      <span id="btn-gps-texto">Iniciar captura GPS</span>
+    </button>
+
+    <button class="btn-gps" id="btn-punto" onclick="agregarPunto()" style="display:none; background:rgba(77,184,118,0.12); border-color:rgba(77,184,118,0.3);">
+      + Agregar punto manualmente
+    </button>
+
+    <div class="campo">
+      <label class="campo-label">Área estimada (hectáreas) <span class="req">*</span></label>
+      <div class="campo-hint">Si no sabe el área exacta, estime lo mejor posible</div>
+      <input type="number" id="area_ha" placeholder="Ej: 2.5" step="0.1" min="0.1" max="500">
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">¿La finca tiene 4 hectáreas o más?</label>
+      <div class="campo-hint">Determina si necesita polígono o solo punto GPS para EUDR</div>
+      <div class="toggle-grupo">
+        <button class="toggle-btn" onclick="toggle(this,'mayor4ha','si')">Sí</button>
+        <button class="toggle-btn" onclick="toggle(this,'mayor4ha','no')">No</button>
+      </div>
+    </div>
+
+    <div class="nota-info">
+      <div class="nota-info-icono">ℹ</div>
+      <div>Fincas ≥4 ha: polígono obligatorio para EUDR. Fincas &lt;4 ha: un punto GPS es suficiente.</div>
+    </div>
+  </div>
+
+  <!-- ── SECCIÓN 2: CULTIVO ── -->
+  <div class="seccion" id="sec-2">
+    <div class="seccion-titulo">Cultivo y producción</div>
+    <div class="seccion-desc">Información sobre lo que produce la finca.</div>
+
+    <div class="campo">
+      <label class="campo-label">¿Qué produce esta finca? <span class="req">*</span></label>
+      <div class="opciones" id="commodities">
+        <button class="opcion-btn" onclick="toggleOpcion(this,'commodities','cafe')" data-val="cafe">
+          <div class="check"></div> Café
+        </button>
+        <button class="opcion-btn" onclick="toggleOpcion(this,'commodities','cacao')" data-val="cacao">
+          <div class="check"></div> Cacao
+        </button>
+        <button class="opcion-btn" onclick="toggleOpcion(this,'commodities','otro')" data-val="otro">
+          <div class="check"></div> Otro cultivo
+        </button>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">Variedad principal de café</label>
+      <select id="variedad_cafe">
+        <option value="">Seleccionar...</option>
+        <option value="catuai">Catuaí</option>
+        <option value="bourbon">Bourbon</option>
+        <option value="lempira">Lempira (IHCAFE 90)</option>
+        <option value="pacas">Pacas</option>
+        <option value="typica">Típica</option>
+        <option value="geisha">Geisha</option>
+        <option value="otra">Otra variedad</option>
+      </select>
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">Altitud (metros sobre el nivel del mar)</label>
+      <input type="number" id="altitud" placeholder="Ej: 1400" min="0" max="3000">
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">Sistema de sombra <span class="req">*</span></label>
+      <div class="opciones" id="sombra">
+        <button class="opcion-btn" onclick="seleccionarOpcion(this,'sombra')" data-val="especializada">
+          <div class="check"></div> Sombra especializada (varias especies)
+        </button>
+        <button class="opcion-btn" onclick="seleccionarOpcion(this,'sombra')" data-val="natural">
+          <div class="check"></div> Sombra de bosque natural
+        </button>
+        <button class="opcion-btn" onclick="seleccionarOpcion(this,'sombra')" data-val="temporal">
+          <div class="check"></div> Sombra temporal
+        </button>
+        <button class="opcion-btn" onclick="seleccionarOpcion(this,'sombra')" data-val="sin_sombra">
+          <div class="check"></div> Sin sombra (pleno sol)
+        </button>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">Producción último ciclo (quintales) <span class="req">*</span></label>
+      <div class="campo-hint">Quintales de café pergamino de 46 kg</div>
+      <input type="number" id="produccion_qq" placeholder="Ej: 30" min="1">
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">Proceso de beneficio</label>
+      <select id="proceso">
+        <option value="">Seleccionar...</option>
+        <option value="lavado">Lavado / Húmedo</option>
+        <option value="natural">Natural / Seco</option>
+        <option value="honey">Honey / Semi-lavado</option>
+      </select>
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">Cobertura arbórea estimada (%)</label>
+      <div class="campo-hint">0% = sin árboles · 100% = todo cubierto</div>
+      <input type="number" id="cobertura_arborea" placeholder="Ej: 60" min="0" max="100">
+    </div>
+  </div>
+
+  <!-- ── SECCIÓN 3: SOCIAL ── -->
+  <div class="seccion" id="sec-3">
+    <div class="seccion-titulo">Indicadores sociales</div>
+    <div class="seccion-desc">Requeridos por compradores europeos bajo LkSG, CSRD y Fairtrade.</div>
+
+    <div class="campo">
+      <label class="campo-label">Salario por jornal pagado (Lempiras) <span class="req">*</span></label>
+      <div class="campo-hint">Salario mínimo agrícola HN 2026: L. 437.15/día</div>
+      <input type="number" id="salario_jornal" placeholder="Ej: 450" min="1">
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">¿Trabajadores con contrato formal? <span class="req">*</span></label>
+      <div class="toggle-grupo">
+        <button class="toggle-btn" onclick="toggle(this,'contrato_formal','si')">Sí</button>
+        <button class="toggle-btn" onclick="toggle(this,'contrato_formal','no')">No</button>
+        <button class="toggle-btn" onclick="toggle(this,'contrato_formal','ns')">N/S</button>
+      </div>
+    </div>
+
+    <div class="nota-critica">
+      <div class="nota-info-icono">⚠</div>
+      <div><strong>Campo crítico — trabajo infantil (OIT C138/C182)</strong><br>Respuesta honesta. El objetivo es corregir, no sancionar.</div>
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">¿Hay menores de 14 años trabajando en la finca? <span class="req">*</span></label>
+      <div class="toggle-grupo">
+        <button class="toggle-btn" onclick="toggle(this,'trabajo_infantil','si')">Sí</button>
+        <button class="toggle-btn" onclick="toggle(this,'trabajo_infantil','no')">No</button>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">¿Certifica que la finca está libre de trabajo infantil? <span class="req">*</span></label>
+      <div class="campo-hint">Solo marque Sí si verificó en persona</div>
+      <div class="toggle-grupo">
+        <button class="toggle-btn" onclick="toggle(this,'cert_ti','si')">Sí, certifico</button>
+        <button class="toggle-btn" onclick="toggle(this,'cert_ti','no')">No puedo certificar</button>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">¿El productor principal es mujer?</label>
+      <div class="toggle-grupo">
+        <button class="toggle-btn" onclick="toggle(this,'prod_mujer','si')">Sí</button>
+        <button class="toggle-btn" onclick="toggle(this,'prod_mujer','no')">No</button>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">Tipo de tenencia de la tierra <span class="req">*</span></label>
+      <div class="campo-hint">Informativo — no tener título no excluye al productor</div>
+      <div class="opciones" id="tenencia">
+        <button class="opcion-btn" onclick="seleccionarOpcion(this,'tenencia')" data-val="titulo_formal">
+          <div class="check"></div> Título formal registrado
+        </button>
+        <button class="opcion-btn" onclick="seleccionarOpcion(this,'tenencia')" data-val="escritura">
+          <div class="check"></div> Escritura privada
+        </button>
+        <button class="opcion-btn" onclick="seleccionarOpcion(this,'tenencia')" data-val="posesion">
+          <div class="check"></div> Posesión de hecho
+        </button>
+        <button class="opcion-btn" onclick="seleccionarOpcion(this,'tenencia')" data-val="arrendamiento">
+          <div class="check"></div> Arrendamiento
+        </button>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">Ingreso por café último ciclo (USD)</label>
+      <input type="number" id="ingreso_usd" placeholder="Ej: 800" min="1">
+    </div>
+  </div>
+
+  <!-- ── SECCIÓN 4: FDRL ── -->
+  <div class="seccion" id="sec-4">
+    <div class="seccion-titulo">Farm Data Royalty License</div>
+    <div class="seccion-desc">El FDRL es el contrato por el que el productor licencia sus datos. El productor recibe el 90% del ingreso generado.</div>
+
+    <div class="nota-info">
+      <div class="nota-info-icono">ℹ</div>
+      <div>Fee estimado: <strong style="color:var(--verde-luz)">EUR 8.80/año</strong> → USD 7.92 al productor. Distribución: 90% productor · 10% ADG operativo.</div>
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">¿El productor firmó el FDRL impreso? <span class="req">*</span></label>
+      <div class="toggle-grupo">
+        <button class="toggle-btn" onclick="toggle(this,'fdrl_firmado','si')">Sí, firmado</button>
+        <button class="toggle-btn" onclick="toggle(this,'fdrl_firmado','no')">No firmado</button>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">Número de referencia del FDRL</label>
+      <input type="text" id="numero_fdrl" placeholder="Ej: FDRL-HN-2026-001">
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">¿El productor recibió su copia?</label>
+      <div class="toggle-grupo">
+        <button class="toggle-btn" onclick="toggle(this,'copia_fdrl','si')">Sí</button>
+        <button class="toggle-btn" onclick="toggle(this,'copia_fdrl','no')">No</button>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">¿Se explicó cómo recibirá el fee?</label>
+      <div class="toggle-grupo">
+        <button class="toggle-btn" onclick="toggle(this,'fee_explicado','si')">Sí</button>
+        <button class="toggle-btn" onclick="toggle(this,'fee_explicado','no')">No</button>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">Certificaciones activas</label>
+      <div class="opciones" id="certificaciones">
+        <button class="opcion-btn" onclick="toggleOpcion(this,'certificaciones','fairtrade')" data-val="fairtrade">
+          <div class="check"></div> Fairtrade
+        </button>
+        <button class="opcion-btn" onclick="toggleOpcion(this,'certificaciones','rainforest')" data-val="rainforest">
+          <div class="check"></div> Rainforest Alliance
+        </button>
+        <button class="opcion-btn" onclick="toggleOpcion(this,'certificaciones','4c')" data-val="4c">
+          <div class="check"></div> 4C / GCP
+        </button>
+        <button class="opcion-btn" onclick="toggleOpcion(this,'certificaciones','organico')" data-val="organico">
+          <div class="check"></div> Orgánico UE
+        </button>
+        <button class="opcion-btn" onclick="toggleOpcion(this,'certificaciones','ninguna')" data-val="ninguna">
+          <div class="check"></div> Sin certificación
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SECCIÓN 5: CIERRE ── -->
+  <div class="seccion" id="sec-5">
+    <div class="seccion-titulo">Fotos y cierre</div>
+    <div class="seccion-desc">Tome fotos de respaldo y revise el registro antes de guardar.</div>
+
+    <div class="campo">
+      <label class="campo-label">Foto de la finca / entrada</label>
+      <label class="foto-btn" for="foto_finca">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect x="2" y="7" width="24" height="18" rx="3" stroke="#8fba9a" stroke-width="1.5"/>
+          <circle cx="14" cy="16" r="4" stroke="#8fba9a" stroke-width="1.5"/>
+          <path d="M10 7L11.5 4H16.5L18 7" stroke="#8fba9a" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span id="foto-finca-label">Tomar foto</span>
+      </label>
+      <input type="file" id="foto_finca" accept="image/*" capture="environment" style="display:none" onchange="mostrarFoto(this,'foto_finca_preview','foto-finca-label')">
+      <img id="foto_finca_preview" class="foto-preview">
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">Foto del FDRL firmado <span class="req">*</span></label>
+      <label class="foto-btn" for="foto_fdrl">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect x="2" y="7" width="24" height="18" rx="3" stroke="#8fba9a" stroke-width="1.5"/>
+          <circle cx="14" cy="16" r="4" stroke="#8fba9a" stroke-width="1.5"/>
+          <path d="M10 7L11.5 4H16.5L18 7" stroke="#8fba9a" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span id="foto-fdrl-label">Fotografiar el contrato firmado</span>
+      </label>
+      <input type="file" id="foto_fdrl" accept="image/*" capture="environment" style="display:none" onchange="mostrarFoto(this,'foto_fdrl_preview','foto-fdrl-label')">
+      <img id="foto_fdrl_preview" class="foto-preview">
+    </div>
+
+    <div class="campo">
+      <label class="campo-label">Observaciones del técnico</label>
+      <textarea id="observaciones" placeholder="Cualquier información relevante no capturada arriba..."></textarea>
+    </div>
+
+    <div id="resumen-registro" style="background:var(--fondo2);border:1px solid var(--borde);border-radius:var(--r2);padding:16px;display:none;">
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:var(--verde-luz)">Resumen del registro</div>
+      <div id="resumen-contenido" style="font-size:12px;color:var(--texto2);line-height:1.8;font-family:'DM Mono',monospace;"></div>
+    </div>
+  </div>
+
+  <!-- Footer navegación -->
+  <div class="footer-nav">
+    <button class="btn-nav btn-nav-anterior" id="btn-anterior" onclick="navegarSec(-1)">← Anterior</button>
+    <button class="btn-nav btn-nav-siguiente" id="btn-siguiente" onclick="navegarSec(1)">Siguiente →</button>
+  </div>
+
+</div>
+
+<script>
+// ── ESTADO ────────────────────────────────────────────────────────
+let seccionActual = 0;
+const totalSecciones = 6;
+const datos = {};
+const multiSelects = {};
+let gpsActivo = false;
+let gpsWatch = null;
+let puntosGPS = [];
+let registros = JSON.parse(localStorage.getItem('adg_registros') || '[]');
+
+// ── INICIO ────────────────────────────────────────────────────────
+function actualizarStats() {
+  document.getElementById('stat-total').textContent = registros.length;
+  const sync = registros.filter(r => r.sincronizado).length;
+  document.getElementById('stat-sync').textContent = sync;
+  document.getElementById('stat-pend').textContent = registros.length - sync;
+}
+actualizarStats();
+
+function iniciarRegistro() {
+  document.getElementById('pantalla-inicio').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  seccionActual = 0;
+  mostrarSeccion(0);
+}
+
+function volverInicio() {
+  if (confirm('¿Salir? Los datos no guardados se perderán.')) {
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('pantalla-inicio').style.display = 'flex';
+    if (gpsWatch) navigator.geolocation.clearWatch(gpsWatch);
+    gpsActivo = false;
+  }
+}
+
+function verRegistros() {
+  alert('Registros guardados: ' + registros.length + '\n\n' +
+    registros.map((r,i) => (i+1)+'. '+r.nombre_finca+' — '+(r.sincronizado?'✓ Sincronizado':'⏳ Pendiente')).join('\n'));
+}
+
+// ── NAVEGACIÓN ────────────────────────────────────────────────────
+function mostrarSeccion(n) {
+  document.querySelectorAll('.seccion').forEach((s,i) => {
+    s.classList.toggle('activa', i === n);
+  });
+
+  const pct = ((n + 1) / totalSecciones * 100).toFixed(0);
+  document.getElementById('progreso-fill').style.width = pct + '%';
+  document.getElementById('header-paso').textContent = (n+1) + ' / ' + totalSecciones;
+
+  const titulos = ['Datos del productor','Polígono GPS','Cultivo','Indicadores sociales','FDRL','Cierre'];
+  document.getElementById('header-titulo').textContent = titulos[n];
+
+  for (let i = 0; i < 6; i++) {
+    const el = document.getElementById('pet-' + i);
+    if (el) el.classList.toggle('activo', i === n);
+  }
+
+  document.getElementById('btn-anterior').style.display = n === 0 ? 'none' : 'flex';
+  document.getElementById('btn-siguiente').textContent = n === totalSecciones - 1 ? '✓ Guardar registro' : 'Siguiente →';
+
+  if (n === totalSecciones - 1) mostrarResumen();
+  window.scrollTo(0,0);
+}
+
+function navegarSec(dir) {
+  if (dir === 1 && seccionActual === totalSecciones - 1) {
+    guardarRegistro();
+    return;
+  }
+  seccionActual = Math.max(0, Math.min(totalSecciones - 1, seccionActual + dir));
+  mostrarSeccion(seccionActual);
+}
+
+// ── GPS ───────────────────────────────────────────────────────────
+function toggleGPS() {
+  if (!gpsActivo) {
+    iniciarGPS();
+  } else {
+    detenerGPS();
+  }
+}
+
+function iniciarGPS() {
+  if (!navigator.geolocation) {
+    alert('Este teléfono no soporta GPS.');
+    return;
+  }
+  gpsActivo = true;
+  document.getElementById('btn-gps').classList.add('grabando');
+  document.getElementById('btn-gps-texto').textContent = 'Detener captura';
+  document.getElementById('btn-gps-texto').classList.add('grabando-pulso');
+  document.getElementById('btn-punto').style.display = 'flex';
+  document.getElementById('gps-status').textContent = 'Grabando... camine el perímetro de la finca';
+
+  gpsWatch = navigator.geolocation.watchPosition(
+    (pos) => {
+      const lat = pos.coords.latitude.toFixed(6);
+      const lon = pos.coords.longitude.toFixed(6);
+      document.getElementById('gps-coords').style.display = 'block';
+      document.getElementById('gps-coords').textContent = lat + ', ' + lon;
+    },
+    (err) => {
+      document.getElementById('gps-status').textContent = 'Error GPS: ' + err.message;
+    },
+    { enableHighAccuracy: true, maximumAge: 2000 }
+  );
+}
+
+function detenerGPS() {
+  if (gpsWatch) navigator.geolocation.clearWatch(gpsWatch);
+  gpsActivo = false;
+  document.getElementById('btn-gps').classList.remove('grabando');
+  document.getElementById('btn-gps-texto').textContent = 'Reiniciar captura';
+  document.getElementById('btn-gps-texto').classList.remove('grabando-pulso');
+  document.getElementById('gps-status').textContent = puntosGPS.length + ' puntos capturados';
+  datos['poligono_puntos'] = puntosGPS.length;
+}
+
+function agregarPunto() {
+  navigator.geolocation.getCurrentPosition((pos) => {
+    const pt = {
+      lat: pos.coords.latitude.toFixed(6),
+      lon: pos.coords.longitude.toFixed(6),
+      acc: pos.coords.accuracy.toFixed(0)
+    };
+    puntosGPS.push(pt);
+    datos['gps_lat'] = pt.lat;
+    datos['gps_lon'] = pt.lon;
+    const tag = document.createElement('div');
+    tag.className = 'gps-punto-tag';
+    tag.textContent = 'P' + puntosGPS.length + ' (' + pt.lat + ')';
+    document.getElementById('gps-puntos').appendChild(tag);
+    document.getElementById('gps-status').textContent = puntosGPS.length + ' puntos — siga caminando';
+  }, (err) => alert('No se pudo obtener GPS: ' + err.message),
+  { enableHighAccuracy: true });
+}
+
+// ── CONTROLES DE FORMULARIO ───────────────────────────────────────
+function toggle(btn, campo, val) {
+  btn.closest('.toggle-grupo').querySelectorAll('.toggle-btn').forEach(b => {
+    b.classList.remove('activo-si','activo-no','activo-ns');
+  });
+  btn.classList.add(val === 'si' ? 'activo-si' : val === 'no' ? 'activo-no' : 'activo-ns');
+  datos[campo] = val;
+}
+
+function seleccionarOpcion(btn, grupo) {
+  btn.closest('.opciones').querySelectorAll('.opcion-btn').forEach(b => b.classList.remove('activo'));
+  btn.classList.add('activo');
+  datos[grupo] = btn.dataset.val;
+}
+
+function toggleOpcion(btn, grupo, val) {
+  btn.classList.toggle('activo');
+  if (!multiSelects[grupo]) multiSelects[grupo] = new Set();
+  if (btn.classList.contains('activo')) {
+    multiSelects[grupo].add(val);
+  } else {
+    multiSelects[grupo].delete(val);
+  }
+  datos[grupo] = Array.from(multiSelects[grupo]).join(',');
+}
+
+// ── FOTOS ─────────────────────────────────────────────────────────
+function mostrarFoto(input, previewId, labelId) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = document.getElementById(previewId);
+      img.src = e.target.result;
+      img.style.display = 'block';
+      document.getElementById(labelId).textContent = '✓ Foto tomada';
+      datos[input.id] = e.target.result.substring(0,100) + '...';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+// ── RESUMEN ───────────────────────────────────────────────────────
+function mostrarResumen() {
+  recopilarDatos();
+  const contenido = [
+    'Productor: ' + (datos.nombre_productor || '—'),
+    'Finca: ' + (datos.nombre_finca || '—'),
+    'Cooperativa: ' + (datos.cooperativa || '—'),
+    'GPS puntos: ' + puntosGPS.length,
+    'Área: ' + (datos.area_ha || '—') + ' ha',
+    'Cultivo: ' + (datos.commodities || '—'),
+    'Producción: ' + (datos.produccion_qq || '—') + ' qq',
+    'Salario jornal: L. ' + (datos.salario_jornal || '—'),
+    'Trabajo infantil: ' + (datos.trabajo_infantil || '—'),
+    'FDRL firmado: ' + (datos.fdrl_firmado || '—'),
+    'Técnico: ' + (datos.tecnico || '—'),
+  ].join('\n');
+  document.getElementById('resumen-contenido').textContent = contenido;
+  document.getElementById('resumen-registro').style.display = 'block';
+}
+
+function recopilarDatos() {
+  ['nombre_productor','identidad','nombre_finca','tecnico','area_ha',
+   'altitud','produccion_qq','salario_jornal','ingreso_usd','numero_fdrl','observaciones',
+   'variedad_cafe','proceso','cobertura_arborea'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) datos[id] = el.value;
+  });
+  ['cooperativa'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) datos[id] = el.value;
+  });
+  datos['fecha_registro'] = new Date().toISOString();
+  datos['gps_puntos_array'] = puntosGPS;
+}
+
+// ── GUARDAR ───────────────────────────────────────────────────────
+function guardarRegistro() {
+  recopilarDatos();
+  if (!datos.nombre_productor || !datos.nombre_finca) {
+    alert('Por favor complete al menos el nombre del productor y de la finca.');
+    return;
+  }
+  const registro = {
+    ...datos,
+    id: 'ADG-' + Date.now(),
+    adg_ref: 'ADG-HN-' + new Date().getFullYear() + '-' + String(registros.length + 1).padStart(3,'0'),
+    sincronizado: false,
+    fecha_creacion: new Date().toISOString(),
+  };
+  registros.push(registro);
+  localStorage.setItem('adg_registros', JSON.stringify(registros));
+
+  // Exportar JSON para el pipeline
+  const blob = new Blob([JSON.stringify([registro], null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = registro.adg_ref + '.json';
+  a.click();
+
+  actualizarStats();
+  alert('✓ Registro guardado: ' + registro.adg_ref + '\n\nEl archivo JSON se descargó automáticamente. Envielo a Andrea para correr el pipeline.');
+  volverInicio();
+}
+</script>
+
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js")}</script>
+</body>
+</html>

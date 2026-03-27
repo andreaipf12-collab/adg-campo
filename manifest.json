@@ -1,0 +1,14 @@
+{
+  "name": "ADG Campo — Registro CDAR",
+  "short_name": "ADG Campo",
+  "description": "App de campo AgroDignity para registro de fincas CDAR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d1f14",
+  "theme_color": "#0d2b1a",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
