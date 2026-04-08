@@ -1,0 +1,262 @@
+// Agro Dignity (ADG) — Prisma Schema
+// EUDR compliance platform for Honduras coffee & cacao
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  FIELD_AGENT
+  REVIEWER
+  ADMIN
+  BANK_VIEWER
+  IMPORTER_VIEWER
+}
+
+enum RiskLevel {
+  NONE
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum DDSStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+enum LandTenureStatus {
+  FORMAL_TITLE
+  INFORMAL_POSSESSION
+  COOPERATIVE
+  RENTED
+  UNKNOWN
+}
+
+enum GeometryType {
+  Point
+  Polygon
+}
+
+enum Commodity {
+  CACAO
+  CAFE
+}
+
+enum ObservationType {
+  FIELD_VISIT
+  DOCUMENT_CHECK
+  INTERVIEW
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  LOGIN
+  GENERATE_DDS
+  APPROVE_DDS
+  GEO_CHECK
+}
+
+enum EntityType {
+  Producer
+  Parcel
+  DDS
+  Photo
+  User
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  role         Role      @default(FIELD_AGENT)
+  active       Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  producers    Producer[]
+  auditLogs    AuditLog[]
+}
+
+model Producer {
+  id                 String           @id @default(uuid())
+  fullName           String
+  ihcafeId           String?          @unique
+  nationalId         String?          @unique
+  phone              String?
+  department         String
+  municipality       String
+  community          String?
+  landTenureStatus   LandTenureStatus @default(UNKNOWN)
+  landTitleNumber    String?
+  childLaborFree     Boolean?
+  childLaborChecked  DateTime?
+  formalContract     Boolean?
+  wageCompliant      Boolean?
+  fpicRequired       Boolean          @default(false)
+  fpicCompleted      Boolean?
+  active             Boolean          @default(true)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  createdById        String
+
+  createdBy    User           @relation(fields: [createdById], references: [id])
+  parcels      Parcel[]
+  dds          DDS[]
+  observations Observation[]
+  auditLogs    AuditLog[]
+}
+
+model Parcel {
+  id                     String       @id @default(uuid())
+  producerId             String
+  geometryType           GeometryType
+  geometryGeoJson        Json
+  areaHa                 Float?
+  department             String?
+  municipality           String?
+  withinHonduras         Boolean?
+  deforestationChecked   Boolean      @default(false)
+  deforestationRisk      RiskLevel?
+  gfwCheckDate           DateTime?
+  gfwRawResponse         Json?
+  gfwForestLossHa        Float?
+  ndviValue              Float?
+  ndviImageDate          DateTime?
+  ndviImageId            String?
+  ndviCropConsistent     Boolean?
+  intersectsProtectedArea Boolean?
+  protectedAreaName      String?
+  hasFraudFlags          Boolean      @default(false)
+  fraudFlagsJson         Json?
+  scoreGfw               Int?
+  scoreLegal             Int?
+  scorePhoto             Int?
+  scoreNdvi              Int?
+  scoreNoFraud           Int?
+  scoreTotalEudr         Int?
+  biomassEstTCo2         Float?
+  agroforestrySystem     Boolean?
+  shadeCoverPct          Float?
+  carbonCheckDate        DateTime?
+  active                 Boolean      @default(true)
+  createdAt              DateTime     @default(now())
+  updatedAt              DateTime     @updatedAt
+
+  producer     Producer      @relation(fields: [producerId], references: [id])
+  photos       Photo[]
+  dds          DDS[]
+  observations Observation[]
+  auditLogs    AuditLog[]
+}
+
+model Photo {
+  id          String   @id @default(uuid())
+  parcelId    String
+  s3Key       String
+  s3Bucket    String
+  filename    String
+  mimeType    String
+  latCapture  Float?
+  lonCapture  Float?
+  altCapture  Float?
+  capturedAt  DateTime
+  capturedBy  String
+  deviceId    String?
+  createdAt   DateTime @default(now())
+
+  parcel    Parcel     @relation(fields: [parcelId], references: [id])
+  auditLogs AuditLog[]
+}
+
+model Observation {
+  id             String          @id @default(uuid())
+  producerId     String
+  parcelId       String?
+  type           ObservationType
+  observedAt     DateTime
+  observedBy     String
+  notes          String?
+  attachmentKeys Json?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  producer Producer @relation(fields: [producerId], references: [id])
+  parcel   Parcel?  @relation(fields: [parcelId], references: [id])
+}
+
+model DDS {
+  id                   String    @id @default(uuid())
+  ddsNumber            String    @unique
+  producerId           String
+  parcelId             String
+  commodity            Commodity
+  hsCode               String
+  countryOfProduction  String    @default("HN")
+  countryRiskClass     String    @default("STANDARD")
+  eudrScoreAtGeneration Int?
+  riskLevelAtGeneration RiskLevel?
+  status               DDSStatus @default(DRAFT)
+  generatedAt          DateTime?
+  approvedAt           DateTime?
+  approvedBy           String?
+  rejectedAt           DateTime?
+  rejectedReason       String?
+  expiresAt            DateTime?
+  pdfS3Key             String?
+  jsonS3Key            String?
+  tracesNtRef          String?
+  tracesSubmittedAt    DateTime?
+  importerOutcome      String?
+  importerOutcomeDate  DateTime?
+  importerOutcomeNote  String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  producer  Producer   @relation(fields: [producerId], references: [id])
+  parcel    Parcel     @relation(fields: [parcelId], references: [id])
+  auditLogs AuditLog[]
+}
+
+model AuditLog {
+  id           String      @id @default(uuid())
+  userId       String?
+  userEmail    String?
+  userRole     String?
+  action       AuditAction
+  entityType   EntityType
+  entityId     String
+  previousData Json?
+  newData      Json?
+  dataHash     String
+  ipAddress    String?
+  deviceId     String?
+  userAgent    String?
+  createdAt    DateTime    @default(now())
+  producerId   String?
+  parcelId     String?
+  ddsId        String?
+
+  user     User?     @relation(fields: [userId], references: [id])
+  producer Producer? @relation(fields: [producerId], references: [id])
+  parcel   Parcel?   @relation(fields: [parcelId], references: [id])
+  photo    Photo?    @relation(fields: [entityId], references: [id], map: "AuditLog_photoId_fkey")
+  dds      DDS?      @relation(fields: [ddsId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([producerId])
+  @@index([parcelId])
+  @@index([ddsId])
+  @@index([createdAt])
+}

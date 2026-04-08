@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#0d2b1a">
 <title>ADG Campo — Registro CDAR</title>
 <link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap');
 
@@ -216,44 +217,37 @@
   .opcion-btn.activo .check { background: var(--verde-luz); border-color: var(--verde-luz); }
   .opcion-btn.activo .check::after { content: ''; width: 6px; height: 6px; background: #fff; border-radius: 50%; }
 
-  /* GPS especial */
-  .gps-box {
+  /* Mapa interactivo */
+  #mapa-finca {
+    width: 100%; height: 320px;
+    border-radius: var(--r2); border: 1px solid var(--borde);
+    overflow: hidden; z-index: 0;
+  }
+  .mapa-controles { display: flex; gap: 8px; }
+  .btn-mapa {
+    flex: 1; padding: 12px 6px;
     background: var(--fondo2); border: 1px solid var(--borde);
-    border-radius: var(--r2); padding: 20px;
-    display: flex; flex-direction: column; align-items: center; gap: 12px;
-    text-align: center;
+    border-radius: var(--r); color: var(--texto2);
+    font-family: 'Sora', sans-serif; font-size: 12px; font-weight: 500;
+    cursor: pointer; text-align: center; transition: all .15s;
   }
-  .gps-icono {
-    width: 56px; height: 56px; border-radius: 16px;
-    background: rgba(45,138,80,0.2); border: 1px solid rgba(77,184,118,0.3);
-    display: flex; align-items: center; justify-content: center;
+  .btn-mapa:active { border-color: var(--verde-luz); color: var(--verde-luz); }
+  .btn-mapa-gps { background: rgba(45,138,80,0.15) !important; border-color: rgba(77,184,118,0.4) !important; color: var(--verde-luz) !important; }
+  .btn-mapa-peligro { color: var(--rojo) !important; border-color: rgba(224,85,85,0.3) !important; }
+  .mapa-status {
+    background: var(--fondo2); border: 1px solid var(--borde);
+    border-radius: var(--r); padding: 12px 16px;
+    font-family: 'DM Mono', monospace; font-size: 12px; color: var(--verde-luz);
+    text-align: center; line-height: 1.5;
   }
-  .gps-status { font-size: 13px; color: var(--texto2); line-height: 1.5; }
-  .gps-coords {
-    font-family: 'DM Mono', monospace; font-size: 12px;
-    color: var(--verde-luz); background: rgba(77,184,118,0.08);
-    padding: 8px 14px; border-radius: 8px; width: 100%;
-    text-align: center; display: none;
+  /* Tooltips del mapa en tema oscuro */
+  .mapa-tooltip {
+    background: var(--fondo2) !important; border: 1px solid var(--borde) !important;
+    color: var(--verde-luz) !important; font-family: 'DM Mono', monospace !important;
+    font-size: 10px !important; padding: 2px 6px !important; border-radius: 4px !important;
+    box-shadow: none !important;
   }
-  .gps-puntos {
-    display: flex; flex-wrap: wrap; gap: 4px; width: 100%; justify-content: center;
-  }
-  .gps-punto-tag {
-    font-family: 'DM Mono', monospace; font-size: 10px;
-    background: rgba(45,138,80,0.2); color: var(--verde-luz);
-    padding: 3px 8px; border-radius: 99px; border: 1px solid rgba(77,184,118,0.2);
-  }
-
-  .btn-gps {
-    width: 100%; padding: 16px;
-    background: rgba(45,138,80,0.2); border: 1px solid rgba(77,184,118,0.4);
-    border-radius: var(--r); color: var(--verde-luz);
-    font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600;
-    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
-    transition: all .15s;
-  }
-  .btn-gps:active { background: rgba(45,138,80,0.35); }
-  .btn-gps.grabando { background: rgba(224,85,85,0.15); border-color: var(--rojo); color: var(--rojo); }
+  .mapa-tooltip::before { display: none !important; }
 
   /* Nota informativa */
   .nota-info {
@@ -335,10 +329,6 @@
     to   { opacity: 1; transform: translateY(0); }
   }
   .seccion.activa { animation: slideUp .25s ease; }
-
-  /* Pulso GPS */
-  @keyframes pulso { 0%,100%{opacity:1} 50%{opacity:0.4} }
-  .grabando-pulso { animation: pulso 1s ease-in-out infinite; }
 
   /* Divider */
   .divider { height: 1px; background: var(--borde); margin: 4px 0; }
@@ -462,38 +452,20 @@
     </div>
   </div>
 
-  <!-- ── SECCIÓN 1: GPS ── -->
+  <!-- ── SECCIÓN 1: MAPA POLÍGONO ── -->
   <div class="seccion" id="sec-1">
-    <div class="seccion-titulo">Polígono GPS</div>
-    <div class="seccion-desc">Camine el perímetro completo de la finca. El teléfono registra cada punto.</div>
+    <div class="seccion-titulo">Polígono de la finca</div>
+    <div class="seccion-desc">Toque el mapa para marcar los vértices del polígono. Use "Mi GPS" para centrar en su ubicación actual.</div>
 
-    <div class="gps-box">
-      <div class="gps-icono">
-        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-          <circle cx="14" cy="14" r="5" fill="#4db876"/>
-          <circle cx="14" cy="14" r="9" stroke="#4db876" stroke-width="1.5" stroke-opacity="0.4"/>
-          <line x1="14" y1="2" x2="14" y2="6" stroke="#4db876" stroke-width="1.5" stroke-linecap="round"/>
-          <line x1="14" y1="22" x2="14" y2="26" stroke="#4db876" stroke-width="1.5" stroke-linecap="round"/>
-          <line x1="2" y1="14" x2="6" y2="14" stroke="#4db876" stroke-width="1.5" stroke-linecap="round"/>
-          <line x1="22" y1="14" x2="26" y2="14" stroke="#4db876" stroke-width="1.5" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <div class="gps-status" id="gps-status">Presione el botón para iniciar la captura del perímetro</div>
-      <div class="gps-coords" id="gps-coords">—</div>
-      <div class="gps-puntos" id="gps-puntos"></div>
+    <div id="mapa-finca"></div>
+
+    <div class="mapa-controles">
+      <button class="btn-mapa btn-mapa-gps" onclick="centrarEnGPS()">📍 Mi GPS</button>
+      <button class="btn-mapa" onclick="deshacerPunto()">↩ Deshacer</button>
+      <button class="btn-mapa btn-mapa-peligro" onclick="limpiarMapa()">✕ Limpiar</button>
     </div>
 
-    <button class="btn-gps" id="btn-gps" onclick="toggleGPS()">
-      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-        <circle cx="9" cy="9" r="3.5" fill="currentColor"/>
-        <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.5"/>
-      </svg>
-      <span id="btn-gps-texto">Iniciar captura GPS</span>
-    </button>
-
-    <button class="btn-gps" id="btn-punto" onclick="agregarPunto()" style="display:none; background:rgba(77,184,118,0.12); border-color:rgba(77,184,118,0.3);">
-      + Agregar punto manualmente
-    </button>
+    <div class="mapa-status" id="mapa-status">Toque el mapa para agregar puntos al polígono</div>
 
     <div class="campo">
       <label class="campo-label">Área estimada (hectáreas) <span class="req">*</span></label>
@@ -790,9 +762,13 @@ let seccionActual = 0;
 const totalSecciones = 6;
 const datos = {};
 const multiSelects = {};
-let gpsActivo = false;
-let gpsWatch = null;
-let puntosGPS = [];
+let puntosGPS = [];          // compatibilidad con recopilarDatos / resumen
+let mapaFinca = null;
+let verticesMapa = [];
+let marcadoresMapa = [];
+let poligonoMapa = null;
+let lineaMapa = null;
+let marcadorUbicacion = null;
 let registros = JSON.parse(localStorage.getItem('adg_registros') || '[]');
 
 // ── INICIO ────────────────────────────────────────────────────────
@@ -815,8 +791,6 @@ function volverInicio() {
   if (confirm('¿Salir? Los datos no guardados se perderán.')) {
     document.getElementById('app').style.display = 'none';
     document.getElementById('pantalla-inicio').style.display = 'flex';
-    if (gpsWatch) navigator.geolocation.clearWatch(gpsWatch);
-    gpsActivo = false;
   }
 }
 
@@ -846,6 +820,7 @@ function mostrarSeccion(n) {
   document.getElementById('btn-anterior').style.display = n === 0 ? 'none' : 'flex';
   document.getElementById('btn-siguiente').textContent = n === totalSecciones - 1 ? '✓ Guardar registro' : 'Siguiente →';
 
+  if (n === 1) setTimeout(initMapa, 80);
   if (n === totalSecciones - 1) mostrarResumen();
   window.scrollTo(0,0);
 }
@@ -859,68 +834,122 @@ function navegarSec(dir) {
   mostrarSeccion(seccionActual);
 }
 
-// ── GPS ───────────────────────────────────────────────────────────
-function toggleGPS() {
-  if (!gpsActivo) {
-    iniciarGPS();
-  } else {
-    detenerGPS();
+// ── MAPA INTERACTIVO ─────────────────────────────────────────────
+function initMapa() {
+  if (mapaFinca) { mapaFinca.invalidateSize(); return; }
+  mapaFinca = L.map('mapa-finca', { zoomControl: true, attributionControl: false });
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: '© OpenStreetMap'
+  }).addTo(mapaFinca);
+  mapaFinca.setView([14.07, -87.19], 8);
+  mapaFinca.on('click', (e) => agregarVertice(e.latlng));
+}
+
+function agregarVertice(latlng) {
+  const idx = verticesMapa.length + 1;
+  const marker = L.circleMarker([latlng.lat, latlng.lng], {
+    radius: 6, fillColor: '#4db876', color: '#fff', weight: 1.5, fillOpacity: 1
+  }).bindTooltip('P' + idx, {
+    permanent: true, direction: 'top', offset: [0, -8], className: 'mapa-tooltip'
+  }).addTo(mapaFinca);
+  marcadoresMapa.push(marker);
+  verticesMapa.push([latlng.lat, latlng.lng]);
+  puntosGPS.push({ lat: latlng.lat.toFixed(6), lon: latlng.lng.toFixed(6) });
+  actualizarPoligono();
+  actualizarMapaStatus();
+}
+
+function actualizarPoligono() {
+  if (poligonoMapa) { mapaFinca.removeLayer(poligonoMapa); poligonoMapa = null; }
+  if (lineaMapa)    { mapaFinca.removeLayer(lineaMapa);    lineaMapa = null; }
+  if (verticesMapa.length >= 3) {
+    poligonoMapa = L.polygon(verticesMapa, {
+      color: '#4db876', fillColor: '#4db876', fillOpacity: 0.15, weight: 2
+    }).addTo(mapaFinca);
+  } else if (verticesMapa.length >= 2) {
+    lineaMapa = L.polyline(verticesMapa, {
+      color: '#4db876', weight: 2, dashArray: '6,5'
+    }).addTo(mapaFinca);
   }
 }
 
-function iniciarGPS() {
-  if (!navigator.geolocation) {
-    alert('Este teléfono no soporta GPS.');
-    return;
+function actualizarMapaStatus() {
+  const n = verticesMapa.length;
+  let txt;
+  if (n === 0) {
+    txt = 'Toque el mapa para agregar puntos al polígono';
+  } else if (n < 3) {
+    txt = n + ' punto' + (n > 1 ? 's' : '') + ' — agregue al menos 3 para cerrar el polígono';
+  } else {
+    const ha = calcularAreaHa();
+    txt = n + ' puntos — polígono listo' + (ha > 0 ? ' · ~' + ha.toFixed(2) + ' ha' : '');
   }
-  gpsActivo = true;
-  document.getElementById('btn-gps').classList.add('grabando');
-  document.getElementById('btn-gps-texto').textContent = 'Detener captura';
-  document.getElementById('btn-gps-texto').classList.add('grabando-pulso');
-  document.getElementById('btn-punto').style.display = 'flex';
-  document.getElementById('gps-status').textContent = 'Grabando... camine el perímetro de la finca';
+  document.getElementById('mapa-status').textContent = txt;
+  datos['poligono_puntos'] = n;
+}
 
-  gpsWatch = navigator.geolocation.watchPosition(
+function calcularAreaHa() {
+  if (verticesMapa.length < 3) return 0;
+  // Shoelace sobre coordenadas geográficas → m²
+  const R = 6371000;
+  let area = 0;
+  const pts = verticesMapa;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i][1] * Math.PI / 180, xj = pts[j][1] * Math.PI / 180;
+    const yi = pts[i][0] * Math.PI / 180, yj = pts[j][0] * Math.PI / 180;
+    area += (xj - xi) * (2 + Math.sin(yi) + Math.sin(yj));
+  }
+  return Math.abs(area * R * R / 2) / 10000;
+}
+
+function deshacerPunto() {
+  if (verticesMapa.length === 0) return;
+  mapaFinca.removeLayer(marcadoresMapa.pop());
+  verticesMapa.pop();
+  puntosGPS.pop();
+  actualizarPoligono();
+  actualizarMapaStatus();
+}
+
+function limpiarMapa() {
+  if (verticesMapa.length === 0) return;
+  if (!confirm('¿Limpiar todos los puntos del polígono?')) return;
+  marcadoresMapa.forEach(m => mapaFinca.removeLayer(m));
+  marcadoresMapa = []; verticesMapa = []; puntosGPS = [];
+  if (poligonoMapa) { mapaFinca.removeLayer(poligonoMapa); poligonoMapa = null; }
+  if (lineaMapa)    { mapaFinca.removeLayer(lineaMapa);    lineaMapa = null; }
+  actualizarMapaStatus();
+}
+
+function centrarEnGPS() {
+  if (!navigator.geolocation) { alert('Este dispositivo no soporta GPS.'); return; }
+  navigator.geolocation.getCurrentPosition(
     (pos) => {
-      const lat = pos.coords.latitude.toFixed(6);
-      const lon = pos.coords.longitude.toFixed(6);
-      document.getElementById('gps-coords').style.display = 'block';
-      document.getElementById('gps-coords').textContent = lat + ', ' + lon;
+      const lat = pos.coords.latitude, lon = pos.coords.longitude;
+      mapaFinca.setView([lat, lon], 16);
+      if (marcadorUbicacion) mapaFinca.removeLayer(marcadorUbicacion);
+      marcadorUbicacion = L.circleMarker([lat, lon], {
+        radius: 8, fillColor: '#e8b84b', color: '#fff', weight: 2, fillOpacity: 0.9
+      }).bindTooltip('Usted está aquí', { direction: 'top', className: 'mapa-tooltip' })
+        .addTo(mapaFinca).openTooltip();
     },
-    (err) => {
-      document.getElementById('gps-status').textContent = 'Error GPS: ' + err.message;
-    },
-    { enableHighAccuracy: true, maximumAge: 2000 }
+    (err) => alert('No se pudo obtener su ubicación: ' + err.message),
+    { enableHighAccuracy: true, timeout: 10000 }
   );
 }
 
-function detenerGPS() {
-  if (gpsWatch) navigator.geolocation.clearWatch(gpsWatch);
-  gpsActivo = false;
-  document.getElementById('btn-gps').classList.remove('grabando');
-  document.getElementById('btn-gps-texto').textContent = 'Reiniciar captura';
-  document.getElementById('btn-gps-texto').classList.remove('grabando-pulso');
-  document.getElementById('gps-status').textContent = puntosGPS.length + ' puntos capturados';
-  datos['poligono_puntos'] = puntosGPS.length;
-}
-
-function agregarPunto() {
-  navigator.geolocation.getCurrentPosition((pos) => {
-    const pt = {
-      lat: pos.coords.latitude.toFixed(6),
-      lon: pos.coords.longitude.toFixed(6),
-      acc: pos.coords.accuracy.toFixed(0)
-    };
-    puntosGPS.push(pt);
-    datos['gps_lat'] = pt.lat;
-    datos['gps_lon'] = pt.lon;
-    const tag = document.createElement('div');
-    tag.className = 'gps-punto-tag';
-    tag.textContent = 'P' + puntosGPS.length + ' (' + pt.lat + ')';
-    document.getElementById('gps-puntos').appendChild(tag);
-    document.getElementById('gps-status').textContent = puntosGPS.length + ' puntos — siga caminando';
-  }, (err) => alert('No se pudo obtener GPS: ' + err.message),
-  { enableHighAccuracy: true });
+function obtenerGeoJSON() {
+  if (verticesMapa.length < 3) return null;
+  const coords = verticesMapa.map(p => [
+    parseFloat(p[1].toFixed(6)),
+    parseFloat(p[0].toFixed(6))
+  ]);
+  coords.push(coords[0]); // cerrar polígono
+  return {
+    type: 'Feature',
+    properties: {},
+    geometry: { type: 'Polygon', coordinates: [coords] }
+  };
 }
 
 // ── CONTROLES DE FORMULARIO ───────────────────────────────────────

@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADG Campo — Scoring Crediticio para Bancos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde:      #1a5c32;
+    --verde-vivo: #2d8a50;
+    --verde-luz:  #4db876;
+    --azul:       #1a4a8a;
+    --azul-vivo:  #2563eb;
+    --azul-luz:   #60a5fa;
+    --crema:      #f5f0e8;
+    --fondo:      #0d1f14;
+    --fondo2:     #152a1c;
+    --fondo3:     #1c3524;
+    --borde:      rgba(77,184,118,0.15);
+    --texto:      #e8f5ec;
+    --texto2:     #8fba9a;
+    --rojo:       #ef4444;
+    --amarillo:   #f59e0b;
+    --r: 12px;
+    --r2: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ── */
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 240px;
+    background: var(--fondo2);
+    border-right: 1px solid var(--borde);
+    display: flex;
+    flex-direction: column;
+    padding: 24px 16px;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px 20px;
+    border-bottom: 1px solid var(--borde);
+    margin-bottom: 8px;
+  }
+
+  .brand-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--verde-vivo), var(--verde-luz));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--texto);
+    line-height: 1.2;
+  }
+
+  .brand-sub {
+    font-size: 10px;
+    color: var(--texto2);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .nav-label {
+    font-size: 10px;
+    color: var(--texto2);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 8px 12px 4px;
+    font-weight: 500;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--r);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--texto2);
+    transition: background .15s, color .15s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+
+  .nav-item:hover { background: var(--fondo3); color: var(--texto); }
+  .nav-item.activo { background: rgba(77,184,118,0.12); color: var(--verde-luz); font-weight: 500; }
+  .nav-item .nav-icon { font-size: 16px; flex-shrink: 0; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--borde);
+    font-size: 11px;
+    color: var(--texto2);
+    line-height: 1.6;
+    padding: 16px 8px 0;
+  }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--fondo2);
+    border-bottom: 1px solid var(--borde);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .topbar-title { font-size: 16px; font-weight: 600; }
+  .topbar-sub { font-size: 12px; color: var(--texto2); margin-top: 2px; }
+
+  .topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+  .badge-banco {
+    background: rgba(37,99,235,0.15);
+    border: 1px solid rgba(96,165,250,0.25);
+    color: var(--azul-luz);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 99px;
+    letter-spacing: 0.04em;
+  }
+
+  .btn {
+    padding: 8px 16px;
+    border-radius: var(--r);
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: opacity .15s, transform .1s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--borde);
+    color: var(--texto2);
+  }
+  .btn-outline:hover { border-color: var(--verde-luz); color: var(--texto); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--verde-vivo), var(--verde-luz));
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(45,138,80,0.3);
+  }
+
+  /* ── VIEWS ── */
+  .view { display: none; padding: 32px; flex-direction: column; gap: 24px; }
+  .view.activa { display: flex; }
+
+  /* ── KPI ROW ── */
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+
+  .kpi-card {
+    background: var(--fondo2);
+    border: 1px solid var(--borde);
+    border-radius: var(--r2);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--verde-vivo), var(--verde-luz));
+  }
+
+  .kpi-card.azul::before { background: linear-gradient(90deg, #1d4ed8, #60a5fa); }
+  .kpi-card.amarillo::before { background: linear-gradient(90deg, #d97706, #fbbf24); }
+  .kpi-card.rojo::before { background: linear-gradient(90deg, #dc2626, #f87171); }
+
+  .kpi-icon { font-size: 24px; margin-bottom: 12px; }
+  .kpi-value { font-size: 28px; font-weight: 700; font-family: 'DM Mono', monospace; color: var(--texto); }
+  .kpi-title { font-size: 12px; color: var(--texto2); margin-top: 4px; font-weight: 500; }
+  .kpi-sub { font-size: 11px; color: rgba(143,186,154,0.6); margin-top: 2px; }
+
+  /* ── SECTION HEADER ── */
+  .sec-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .sec-title { font-size: 15px; font-weight: 600; color: var(--texto); }
+  .sec-sub { font-size: 12px; color: var(--texto2); margin-top: 2px; }
+
+  /* ── PRODUCER TABLE ── */
+  .table-wrap {
+    background: var(--fondo2);
+    border: 1px solid var(--borde);
+    border-radius: var(--r2);
+    overflow: hidden;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead tr { border-bottom: 1px solid var(--borde); }
+
+  th {
+    padding: 12px 16px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--texto2);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(77,184,118,0.06);
+    transition: background .1s;
+    cursor: pointer;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--fondo3); }
+
+  td {
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--texto);
+  }
+
+  .td-mono { font-family: 'DM Mono', monospace; font-size: 12px; }
+  .td-muted { color: var(--texto2); }
+
+  /* ── CREDIT SCORE BADGE ── */
+  .score-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .score-pill.verde { background: rgba(34,197,94,0.12); color: #4ade80; border: 1px solid rgba(34,197,94,0.25); }
+  .score-pill.amarillo { background: rgba(245,158,11,0.12); color: #fbbf24; border: 1px solid rgba(245,158,11,0.25); }
+  .score-pill.rojo { background: rgba(239,68,68,0.12); color: #f87171; border: 1px solid rgba(239,68,68,0.25); }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .dot.verde { background: #4ade80; }
+  .dot.amarillo { background: #fbbf24; }
+  .dot.rojo { background: #f87171; }
+
+  .recomendacion-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .rec-aprobado { background: rgba(34,197,94,0.12); color: #4ade80; }
+  .rec-revision { background: rgba(245,158,11,0.12); color: #fbbf24; }
+  .rec-rechazado { background: rgba(239,68,68,0.12); color: #f87171; }
+
+  /* ── DETAIL VIEW ── */
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  @media (max-width: 900px) {
+    .detail-grid { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+  }
+
+  .card {
+    background: var(--fondo2);
+    border: 1px solid var(--borde);
+    border-radius: var(--r2);
+    padding: 24px;
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--texto2);
+    margin-bottom: 16px;
+  }
+
+  /* ── SCORE GAUGE ── */
+  .gauge-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 0 16px;
+  }
+
+  .gauge-svg { width: 200px; height: 110px; }
+
+  .gauge-score {
+    font-size: 48px;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+    text-align: center;
+    margin-top: -8px;
+    line-height: 1;
+  }
+
+  .gauge-label {
+    font-size: 12px;
+    color: var(--texto2);
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  .gauge-clasificacion {
+    margin-top: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-align: center;
+  }
+
+  /* ── SCORE BARS ── */
+  .score-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+  }
+
+  .score-bar-row + .score-bar-row { border-top: 1px solid rgba(77,184,118,0.06); }
+
+  .sbl { width: 140px; font-size: 12px; color: var(--texto2); flex-shrink: 0; }
+  .sbtrack { flex: 1; height: 8px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden; }
+  .sbfill { height: 100%; border-radius: 99px; transition: width .6s ease; }
+  .sbval { width: 48px; text-align: right; font-size: 13px; font-weight: 600; font-family: 'DM Mono', monospace; flex-shrink: 0; }
+
+  .fill-verde { background: linear-gradient(90deg, #16a34a, #4ade80); }
+  .fill-amarillo { background: linear-gradient(90deg, #b45309, #fbbf24); }
+  .fill-rojo { background: linear-gradient(90deg, #b91c1c, #f87171); }
+  .fill-azul { background: linear-gradient(90deg, #1d4ed8, #60a5fa); }
+
+  /* ── INFO DL ── */
+  .info-dl { display: flex; flex-direction: column; }
+  .info-row {
+    display: flex;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(77,184,118,0.06);
+    gap: 8px;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-dt { width: 150px; font-size: 12px; color: var(--texto2); flex-shrink: 0; }
+  .info-dd { font-size: 13px; font-weight: 500; color: var(--texto); }
+
+  /* ── MONTO BOX ── */
+  .monto-box {
+    background: linear-gradient(135deg, rgba(45,138,80,0.18), rgba(77,184,118,0.08));
+    border: 1px solid rgba(77,184,118,0.25);
+    border-radius: var(--r2);
+    padding: 24px;
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  .monto-label { font-size: 12px; color: var(--texto2); margin-bottom: 8px; }
+  .monto-valor {
+    font-size: 36px;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+    color: var(--verde-luz);
+    line-height: 1;
+  }
+  .monto-sub { font-size: 11px; color: var(--texto2); margin-top: 6px; }
+
+  .monto-box.rojo-box {
+    background: linear-gradient(135deg, rgba(239,68,68,0.12), rgba(239,68,68,0.05));
+    border-color: rgba(239,68,68,0.2);
+  }
+  .monto-box.rojo-box .monto-valor { color: #f87171; }
+
+  .monto-box.amarillo-box {
+    background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(245,158,11,0.05));
+    border-color: rgba(245,158,11,0.2);
+  }
+  .monto-box.amarillo-box .monto-valor { color: #fbbf24; }
+
+  /* ── CONDITIONS LIST ── */
+  .cond-list { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .cond-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: var(--r);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .cond-ok { background: rgba(34,197,94,0.08); color: #86efac; border: 1px solid rgba(34,197,94,0.12); }
+  .cond-warn { background: rgba(245,158,11,0.08); color: #fde68a; border: 1px solid rgba(245,158,11,0.12); }
+  .cond-bad { background: rgba(239,68,68,0.08); color: #fca5a5; border: 1px solid rgba(239,68,68,0.12); }
+  .cond-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── BACK BTN ── */
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--texto2);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    margin-bottom: 4px;
+    transition: color .15s;
+  }
+  .back-btn:hover { color: var(--verde-luz); }
+
+  /* ── HISTORIAL TABLE ── */
+  .hist-row { display: flex; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(77,184,118,0.06); font-size: 12px; }
+  .hist-row:last-child { border-bottom: none; }
+  .hist-mes { width: 80px; color: var(--texto2); flex-shrink: 0; }
+  .hist-barra-wrap { flex: 1; height: 6px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden; }
+  .hist-barra { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #16a34a, #4ade80); }
+  .hist-qq { width: 50px; text-align: right; font-family: 'DM Mono', monospace; color: var(--texto); }
+
+  /* ── PRINT ── */
+  @media print {
+    .sidebar, .topbar-actions .btn-outline, .back-btn { display: none; }
+    body { background: white; color: black; }
+    .card, .table-wrap { border: 1px solid #e5e7eb; }
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(77,184,118,0.2); border-radius: 99px; }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">🌿</div>
+      <div>
+        <div class="brand-name">ADG Campo</div>
+        <div class="brand-sub">Módulo Bancario</div>
+      </div>
+    </div>
+
+    <div class="nav-label">Crédito Agrícola</div>
+    <button class="nav-item activo" onclick="irVista('dashboard')">
+      <span class="nav-icon">📊</span> Panel General
+    </button>
+    <button class="nav-item" onclick="irVista('lista')">
+      <span class="nav-icon">👨‍🌾</span> Productores
+    </button>
+
+    <div class="nav-label" style="margin-top:8px">Análisis</div>
+    <button class="nav-item" onclick="irVista('portafolio')">
+      <span class="nav-icon">🗂️</span> Portafolio
+    </button>
+    <button class="nav-item" onclick="irVista('distribucion')">
+      <span class="nav-icon">📈</span> Distribución Score
+    </button>
+
+    <div class="sidebar-footer">
+      <div style="margin-bottom:4px;color:var(--verde-luz);font-weight:500">ADG Campo v2.1</div>
+      Datos: Copán, Honduras<br>
+      Actualizado: Abril 2026<br><br>
+      <span style="color:rgba(143,186,154,0.5)">Solo lectura — Rol: Analista Banco</span>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">Panel de Scoring Crediticio</div>
+        <div class="topbar-sub">Copán, Honduras · Café &amp; Cacao · Ciclo 2025-2026</div>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge-banco">🏦 Vista Banco</span>
+        <button class="btn btn-outline" onclick="window.print()">⬇ Exportar PDF</button>
+        <button class="btn btn-primary" onclick="irVista('lista')">Ver Productores</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         VISTA: DASHBOARD
+    ═══════════════════════════════════════ -->
+    <div class="view activa" id="vista-dashboard">
+
+      <div>
+        <div class="sec-title">Resumen del Portafolio</div>
+        <div class="sec-sub">Evaluación crediticia basada en datos EUDR, geoespaciales y productivos</div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-icon">👨‍🌾</div>
+          <div class="kpi-value">12</div>
+          <div class="kpi-title">Productores Evaluados</div>
+          <div class="kpi-sub">Ciclo 2025-2026</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">✅</div>
+          <div class="kpi-value">7</div>
+          <div class="kpi-title">Aptos para Crédito</div>
+          <div class="kpi-sub">Score ≥ 70 pts</div>
+        </div>
+        <div class="kpi-card amarillo">
+          <div class="kpi-icon">⚠️</div>
+          <div class="kpi-value">3</div>
+          <div class="kpi-title">Requieren Revisión</div>
+          <div class="kpi-sub">Score 50–69 pts</div>
+        </div>
+        <div class="kpi-card rojo">
+          <div class="kpi-icon">🚫</div>
+          <div class="kpi-value">2</div>
+          <div class="kpi-title">Alto Riesgo</div>
+          <div class="kpi-sub">Score &lt; 50 pts</div>
+        </div>
+        <div class="kpi-card azul">
+          <div class="kpi-icon">💰</div>
+          <div class="kpi-value">L 2.4M</div>
+          <div class="kpi-title">Crédito Estimado</div>
+          <div class="kpi-sub">Monto total portafolio</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">📊</div>
+          <div class="kpi-value">74</div>
+          <div class="kpi-title">Score Promedio</div>
+          <div class="kpi-sub">/ 100 puntos</div>
+        </div>
+      </div>
+
+      <!-- Score Distribution visual -->
+      <div>
+        <div class="sec-header">
+          <div>
+            <div class="sec-title">Distribución de Riesgo Crediticio</div>
+            <div class="sec-sub">Clasificación automática basada en score compuesto</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:4px">
+          <div class="card" style="border-color:rgba(34,197,94,0.25)">
+            <div class="card-title" style="color:#4ade80">🟢 APTOS — Score ≥ 70</div>
+            <div style="font-size:11px;color:var(--texto2);margin-bottom:16px">Crédito recomendado sin restricciones adicionales</div>
+            <div id="lista-aptos"></div>
+          </div>
+          <div class="card" style="border-color:rgba(245,158,11,0.25)">
+            <div class="card-title" style="color:#fbbf24">🟡 REVISIÓN — Score 50–69</div>
+            <div style="font-size:11px;color:var(--texto2);margin-bottom:16px">Crédito con condiciones o garantías adicionales</div>
+            <div id="lista-revision"></div>
+          </div>
+          <div class="card" style="border-color:rgba(239,68,68,0.25)">
+            <div class="card-title" style="color:#f87171">🔴 ALTO RIESGO — Score &lt; 50</div>
+            <div style="font-size:11px;color:var(--texto2);margin-bottom:16px">No recomendado en este ciclo — requiere subsanación</div>
+            <div id="lista-riesgo"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick table -->
+      <div>
+        <div class="sec-header">
+          <div>
+            <div class="sec-title">Últimas Evaluaciones</div>
+            <div class="sec-sub">Haga clic en un productor para ver el detalle completo</div>
+          </div>
+          <button class="btn btn-outline" onclick="irVista('lista')">Ver todos →</button>
+        </div>
+        <div class="table-wrap" style="margin-top:8px">
+          <table>
+            <thead>
+              <tr>
+                <th>Productor</th>
+                <th>Municipio</th>
+                <th>Área (ha)</th>
+                <th>Score Crediticio</th>
+                <th>EUDR</th>
+                <th>Recomendación</th>
+                <th>Monto Máx.</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-resumen"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /vista-dashboard -->
+
+    <!-- ═══════════════════════════════════════
+         VISTA: LISTA PRODUCTORES
+    ═══════════════════════════════════════ -->
+    <div class="view" id="vista-lista">
+
+      <div>
+        <div class="sec-title">Evaluación Crediticia — Productores</div>
+        <div class="sec-sub">Todos los productores evaluados en el ciclo 2025-2026</div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nombre Completo</th>
+              <th>Municipio</th>
+              <th>Cultivo</th>
+              <th>Área Total (ha)</th>
+              <th>Score Crediticio</th>
+              <th>Score EUDR</th>
+              <th>Recomendación</th>
+              <th>Monto Máx.</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-lista"></tbody>
+        </table>
+      </div>
+
+    </div><!-- /vista-lista -->
+
+    <!-- ═══════════════════════════════════════
+         VISTA: DETALLE PRODUCTOR
+    ═══════════════════════════════════════ -->
+    <div class="view" id="vista-detalle">
+      <div>
+        <button class="back-btn" onclick="irVista('lista')">← Volver a Productores</button>
+        <div class="sec-title" id="detalle-nombre"></div>
+        <div class="sec-sub" id="detalle-sub"></div>
+      </div>
+
+      <div class="detail-grid" id="detalle-contenido">
+        <!-- Filled by JS -->
+      </div>
+    </div><!-- /vista-detalle -->
+
+    <!-- ═══════════════════════════════════════
+         VISTA: PORTAFOLIO
+    ═══════════════════════════════════════ -->
+    <div class="view" id="vista-portafolio">
+      <div>
+        <div class="sec-title">Portafolio de Crédito Agrícola</div>
+        <div class="sec-sub">Resumen de exposición y diversificación por cultivo y municipio</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="card">
+          <div class="card-title">Distribución por Cultivo</div>
+          <div class="score-bar-row">
+            <span class="sbl">Café</span>
+            <div class="sbtrack"><div class="sbfill fill-verde" style="width:68%"></div></div>
+            <span class="sbval" style="color:#4ade80">L 1.6M</span>
+          </div>
+          <div class="score-bar-row">
+            <span class="sbl">Cacao</span>
+            <div class="sbtrack"><div class="sbfill fill-amarillo" style="width:32%"></div></div>
+            <span class="sbval" style="color:#fbbf24">L 800K</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Distribución por Municipio</div>
+          <div class="score-bar-row">
+            <span class="sbl">Copán Ruinas</span>
+            <div class="sbtrack"><div class="sbfill fill-verde" style="width:45%"></div></div>
+            <span class="sbval" style="color:var(--texto)">5</span>
+          </div>
+          <div class="score-bar-row">
+            <span class="sbl">Santa Rosa</span>
+            <div class="sbtrack"><div class="sbfill fill-azul" style="width:30%"></div></div>
+            <span class="sbval" style="color:var(--texto)">3</span>
+          </div>
+          <div class="score-bar-row">
+            <span class="sbl">La Entrada</span>
+            <div class="sbtrack"><div class="sbfill fill-amarillo" style="width:20%"></div></div>
+            <span class="sbval" style="color:var(--texto)">3</span>
+          </div>
+          <div class="score-bar-row">
+            <span class="sbl">Otros</span>
+            <div class="sbtrack"><div class="sbfill fill-rojo" style="width:10%"></div></div>
+            <span class="sbval" style="color:var(--texto)">1</span>
+          </div>
+        </div>
+        <div class="card" style="grid-column:1/-1">
+          <div class="card-title">Indicadores de Riesgo del Portafolio</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:4px">
+            <div style="text-align:center;padding:16px 8px;background:rgba(77,184,118,0.06);border-radius:var(--r);border:1px solid var(--borde)">
+              <div style="font-size:24px;font-weight:700;font-family:'DM Mono',monospace;color:#4ade80">8.3%</div>
+              <div style="font-size:11px;color:var(--texto2);margin-top:4px">Tasa de morosidad esperada</div>
+            </div>
+            <div style="text-align:center;padding:16px 8px;background:rgba(77,184,118,0.06);border-radius:var(--r);border:1px solid var(--borde)">
+              <div style="font-size:24px;font-weight:700;font-family:'DM Mono',monospace;color:#60a5fa">28.4 ha</div>
+              <div style="font-size:11px;color:var(--texto2);margin-top:4px">Área promedio por productor</div>
+            </div>
+            <div style="text-align:center;padding:16px 8px;background:rgba(77,184,118,0.06);border-radius:var(--r);border:1px solid var(--borde)">
+              <div style="font-size:24px;font-weight:700;font-family:'DM Mono',monospace;color:#fbbf24">L 200K</div>
+              <div style="font-size:11px;color:var(--texto2);margin-top:4px">Crédito promedio por productor</div>
+            </div>
+            <div style="text-align:center;padding:16px 8px;background:rgba(77,184,118,0.06);border-radius:var(--r);border:1px solid var(--borde)">
+              <div style="font-size:24px;font-weight:700;font-family:'DM Mono',monospace;color:#4ade80">74</div>
+              <div style="font-size:11px;color:var(--texto2);margin-top:4px">Score crediticio promedio</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /vista-portafolio -->
+
+    <!-- ═══════════════════════════════════════
+         VISTA: DISTRIBUCIÓN
+    ═══════════════════════════════════════ -->
+    <div class="view" id="vista-distribucion">
+      <div>
+        <div class="sec-title">Distribución del Score Crediticio</div>
+        <div class="sec-sub">Histograma del score compuesto — 12 productores evaluados</div>
+      </div>
+      <div class="card" style="max-width:600px">
+        <div class="card-title">Histograma de Scores</div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--texto2);margin-bottom:4px"><span>90–100 (Excelente)</span><span>2 prod.</span></div>
+            <div style="height:28px;background:rgba(255,255,255,0.05);border-radius:6px;overflow:hidden"><div style="height:100%;width:16.7%;background:linear-gradient(90deg,#16a34a,#4ade80);border-radius:6px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--texto2);margin-bottom:4px"><span>80–89 (Muy Bueno)</span><span>3 prod.</span></div>
+            <div style="height:28px;background:rgba(255,255,255,0.05);border-radius:6px;overflow:hidden"><div style="height:100%;width:25%;background:linear-gradient(90deg,#16a34a,#4ade80);border-radius:6px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--texto2);margin-bottom:4px"><span>70–79 (Bueno)</span><span>2 prod.</span></div>
+            <div style="height:28px;background:rgba(255,255,255,0.05);border-radius:6px;overflow:hidden"><div style="height:100%;width:16.7%;background:linear-gradient(90deg,#16a34a,#4ade80);border-radius:6px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--texto2);margin-bottom:4px"><span>60–69 (Regular)</span><span>2 prod.</span></div>
+            <div style="height:28px;background:rgba(255,255,255,0.05);border-radius:6px;overflow:hidden"><div style="height:100%;width:16.7%;background:linear-gradient(90deg,#b45309,#fbbf24);border-radius:6px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--texto2);margin-bottom:4px"><span>50–59 (Deficiente)</span><span>1 prod.</span></div>
+            <div style="height:28px;background:rgba(255,255,255,0.05);border-radius:6px;overflow:hidden"><div style="height:100%;width:8.3%;background:linear-gradient(90deg,#b45309,#fbbf24);border-radius:6px"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--texto2);margin-bottom:4px"><span>&lt; 50 (Alto Riesgo)</span><span>2 prod.</span></div>
+            <div style="height:28px;background:rgba(255,255,255,0.05);border-radius:6px;overflow:hidden"><div style="height:100%;width:16.7%;background:linear-gradient(90deg,#b91c1c,#f87171);border-radius:6px"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="max-width:600px">
+        <div class="card-title">Metodología de Scoring</div>
+        <div class="score-bar-row">
+          <span class="sbl">Score EUDR</span>
+          <div class="sbtrack"><div class="sbfill fill-verde" style="width:30%"></div></div>
+          <span class="sbval" style="color:var(--texto)">30 pts</span>
+        </div>
+        <div class="score-bar-row">
+          <span class="sbl">Tenencia Legal</span>
+          <div class="sbtrack"><div class="sbfill fill-verde" style="width:20%"></div></div>
+          <span class="sbval" style="color:var(--texto)">20 pts</span>
+        </div>
+        <div class="score-bar-row">
+          <span class="sbl">Capacidad Pago</span>
+          <div class="sbtrack"><div class="sbfill fill-azul" style="width:20%"></div></div>
+          <span class="sbval" style="color:var(--texto)">20 pts</span>
+        </div>
+        <div class="score-bar-row">
+          <span class="sbl">Historial Prod.</span>
+          <div class="sbtrack"><div class="sbfill fill-amarillo" style="width:15%"></div></div>
+          <span class="sbval" style="color:var(--texto)">15 pts</span>
+        </div>
+        <div class="score-bar-row">
+          <span class="sbl">Valor Garantía</span>
+          <div class="sbtrack"><div class="sbfill fill-amarillo" style="width:10%"></div></div>
+          <span class="sbval" style="color:var(--texto)">10 pts</span>
+        </div>
+        <div class="score-bar-row">
+          <span class="sbl">Sin Fraude</span>
+          <div class="sbtrack"><div class="sbfill fill-rojo" style="width:5%"></div></div>
+          <span class="sbval" style="color:var(--texto)">5 pts</span>
+        </div>
+      </div>
+    </div><!-- /vista-distribucion -->
+
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+// ─────────────────────────────────────────
+//  DATOS DE PRODUCTORES (DEMO)
+// ─────────────────────────────────────────
+const productores = [
+  {
+    id: 1,
+    nombre: 'Carlos Esteban Méndez López',
+    municipio: 'Copán Ruinas',
+    departamento: 'Copán',
+    cultivo: 'Café',
+    area: 14.5,
+    score: 91,
+    eudr: 88,
+    scoreEudrPts: 26,   // /30
+    scoreLegal: 20,      // /20
+    scorePago: 18,       // /20
+    scoreHistorial: 14,  // /15
+    scoreGarantia: 9,    // /10
+    scoreFraude: 4,      // /5
+    monto: 'L 350,000',
+    montoNum: 350000,
+    rec: 'APROBADO',
+    dni: '0504-1985-01234',
+    parcelas: 3,
+    cosecha: '42 qq/ha',
+    tenencia: 'Título registrado',
+    deforestacion: 'Sin pérdida forestal',
+    ndvi: 0.74,
+    historial: [
+      { mes: 'Mar 2025', qq: 85 },
+      { mes: 'Jun 2025', qq: 90 },
+      { mes: 'Sep 2025', qq: 78 },
+      { mes: 'Dic 2025', qq: 88 },
+    ],
+    condiciones: [
+      { tipo: 'ok', texto: 'Título de propiedad registrado en INA — sin litigios pendientes' },
+      { tipo: 'ok', texto: 'Sin deforestación detectada por GFW en los últimos 5 años' },
+      { tipo: 'ok', texto: 'NDVI consistente con cultivo de café de alta calidad (0.74)' },
+      { tipo: 'ok', texto: 'Historial de ventas a exportador certificado — 4 ciclos consecutivos' },
+      { tipo: 'ok', texto: 'Cumple EUDR: DDS aprobado para exportación a Unión Europea' },
+    ],
+    tasaSugerida: '11.5%',
+    plazo: '36 meses',
+  },
+  {
+    id: 2,
+    nombre: 'María Concepción Reyes Aguilar',
+    municipio: 'Copán Ruinas',
+    departamento: 'Copán',
+    cultivo: 'Café',
+    area: 8.2,
+    score: 85,
+    eudr: 82,
+    scoreEudrPts: 25,
+    scoreLegal: 18,
+    scorePago: 17,
+    scoreHistorial: 13,
+    scoreGarantia: 8,
+    scoreFraude: 4,
+    monto: 'L 200,000',
+    montoNum: 200000,
+    rec: 'APROBADO',
+    dni: '0504-1990-05678',
+    parcelas: 2,
+    cosecha: '38 qq/ha',
+    tenencia: 'Título registrado',
+    deforestacion: 'Sin pérdida forestal',
+    ndvi: 0.71,
+    historial: [
+      { mes: 'Mar 2025', qq: 72 },
+      { mes: 'Jun 2025', qq: 80 },
+      { mes: 'Sep 2025', qq: 68 },
+      { mes: 'Dic 2025', qq: 76 },
+    ],
+    condiciones: [
+      { tipo: 'ok', texto: 'Título de propiedad registrado — 8.2 ha en Copán Ruinas' },
+      { tipo: 'ok', texto: 'NDVI saludable: vegetación consistente con café bajo sombra (0.71)' },
+      { tipo: 'ok', texto: 'DDS EUDR en proceso de aprobación — score 82/100' },
+      { tipo: 'warn', texto: 'Parcela 2 intersecta zona de amortiguamiento — requiere verificación adicional' },
+    ],
+    tasaSugerida: '12%',
+    plazo: '24 meses',
+  },
+  {
+    id: 3,
+    nombre: 'Jorge Alberto Flores Hernández',
+    municipio: 'Santa Rosa de Copán',
+    departamento: 'Copán',
+    cultivo: 'Cacao',
+    area: 22.7,
+    score: 79,
+    eudr: 76,
+    scoreEudrPts: 23,
+    scoreLegal: 16,
+    scorePago: 15,
+    scoreHistorial: 13,
+    scoreGarantia: 8,
+    scoreFraude: 4,
+    monto: 'L 420,000',
+    montoNum: 420000,
+    rec: 'APROBADO',
+    dni: '0503-1978-09012',
+    parcelas: 4,
+    cosecha: '18 qq/ha',
+    tenencia: 'Título registrado',
+    deforestacion: '0.3 ha pérdida leve (2021)',
+    ndvi: 0.68,
+    historial: [
+      { mes: 'Mar 2025', qq: 95 },
+      { mes: 'Jun 2025', qq: 110 },
+      { mes: 'Sep 2025', qq: 88 },
+      { mes: 'Dic 2025', qq: 102 },
+    ],
+    condiciones: [
+      { tipo: 'ok', texto: 'Sistema agroforestal certificado — cobertura de sombra 65%' },
+      { tipo: 'ok', texto: 'Biomasa estimada: 48 tCO₂ — potencial para mercado de carbono' },
+      { tipo: 'warn', texto: 'Pérdida forestal menor detectada en 2021 (0.3 ha) — sin eventos recientes' },
+      { tipo: 'ok', texto: 'Contrato de compra con exportador internacional para ciclo 2026' },
+    ],
+    tasaSugerida: '12.5%',
+    plazo: '48 meses',
+  },
+  {
+    id: 4,
+    nombre: 'Ana Patricia Castro Domínguez',
+    municipio: 'La Entrada',
+    departamento: 'Copán',
+    cultivo: 'Café',
+    area: 6.1,
+    score: 65,
+    eudr: 61,
+    scoreEudrPts: 18,
+    scoreLegal: 14,
+    scorePago: 13,
+    scoreHistorial: 10,
+    scoreGarantia: 7,
+    scoreFraude: 3,
+    monto: 'L 100,000',
+    montoNum: 100000,
+    rec: 'REVISION',
+    dni: '0505-1995-34567',
+    parcelas: 1,
+    cosecha: '28 qq/ha',
+    tenencia: 'Título en trámite',
+    deforestacion: '0.8 ha detectada (2022)',
+    ndvi: 0.58,
+    historial: [
+      { mes: 'Mar 2025', qq: 42 },
+      { mes: 'Jun 2025', qq: 38 },
+      { mes: 'Sep 2025', qq: 45 },
+      { mes: 'Dic 2025', qq: 40 },
+    ],
+    condiciones: [
+      { tipo: 'warn', texto: 'Título de propiedad en proceso de regularización — INA informa resolución estimada Q2 2026' },
+      { tipo: 'warn', texto: 'Pérdida forestal de 0.8 ha detectada en 2022 — sin eventos desde entonces' },
+      { tipo: 'warn', texto: 'NDVI bajo (0.58) — posible estrés hídrico o necesidad de renovación del cafetal' },
+      { tipo: 'ok', texto: 'Sin antecedentes de fraude o duplicidad de parcelas en el sistema' },
+      { tipo: 'bad', texto: 'DDS EUDR aún no generado — restringe acceso a mercados europeos' },
+    ],
+    tasaSugerida: '14%',
+    plazo: '18 meses',
+  },
+  {
+    id: 5,
+    nombre: 'Roberto Alejandro Pineda Cruz',
+    municipio: 'Copán Ruinas',
+    departamento: 'Copán',
+    cultivo: 'Café',
+    area: 31.0,
+    score: 88,
+    eudr: 85,
+    scoreEudrPts: 26,
+    scoreLegal: 19,
+    scorePago: 17,
+    scoreHistorial: 14,
+    scoreGarantia: 8,
+    scoreFraude: 4,
+    monto: 'L 550,000',
+    montoNum: 550000,
+    rec: 'APROBADO',
+    dni: '0504-1975-78901',
+    parcelas: 5,
+    cosecha: '45 qq/ha',
+    tenencia: 'Título registrado',
+    deforestacion: 'Sin pérdida forestal',
+    ndvi: 0.79,
+    historial: [
+      { mes: 'Mar 2025', qq: 155 },
+      { mes: 'Jun 2025', qq: 162 },
+      { mes: 'Sep 2025', qq: 140 },
+      { mes: 'Dic 2025', qq: 158 },
+    ],
+    condiciones: [
+      { tipo: 'ok', texto: '5 parcelas verificadas — todas con título registrado sin litigios' },
+      { tipo: 'ok', texto: 'Productor líder de cooperativa — garantía adicional de la organización' },
+      { tipo: 'ok', texto: 'NDVI excelente (0.79) — producción consistente en todos los ciclos' },
+      { tipo: 'ok', texto: 'DDS EUDR aprobado — exportación directa a tostadores alemanes' },
+    ],
+    tasaSugerida: '11%',
+    plazo: '48 meses',
+  },
+  {
+    id: 6,
+    nombre: 'Lucía del Carmen Vásquez',
+    municipio: 'La Entrada',
+    departamento: 'Copán',
+    cultivo: 'Cacao',
+    area: 9.4,
+    score: 58,
+    eudr: 54,
+    scoreEudrPts: 16,
+    scoreLegal: 12,
+    scorePago: 11,
+    scoreHistorial: 9,
+    scoreGarantia: 7,
+    scoreFraude: 3,
+    monto: 'L 80,000',
+    montoNum: 80000,
+    rec: 'REVISION',
+    dni: '0505-1998-23456',
+    parcelas: 2,
+    cosecha: '12 qq/ha',
+    tenencia: 'Documento privado',
+    deforestacion: '1.2 ha detectada (2023)',
+    ndvi: 0.52,
+    historial: [
+      { mes: 'Mar 2025', qq: 30 },
+      { mes: 'Jun 2025', qq: 28 },
+      { mes: 'Sep 2025', qq: 33 },
+      { mes: 'Dic 2025', qq: 27 },
+    ],
+    condiciones: [
+      { tipo: 'bad', texto: 'Solo cuenta con documento privado de compraventa — no está inscrito en el Registro de la Propiedad' },
+      { tipo: 'bad', texto: 'Pérdida forestal significativa de 1.2 ha en 2023 — genera alerta EUDR' },
+      { tipo: 'warn', texto: 'NDVI muy bajo (0.52) — cacao en etapa de establecimiento o plantación nueva' },
+      { tipo: 'warn', texto: 'Producción aún baja para el área — mejorará en ciclos 2027-2028' },
+    ],
+    tasaSugerida: '15%',
+    plazo: '12 meses',
+  },
+  {
+    id: 7,
+    nombre: 'Manuel Antonio Sorto Leiva',
+    municipio: 'Santa Rosa de Copán',
+    departamento: 'Copán',
+    cultivo: 'Café',
+    area: 45.8,
+    score: 93,
+    eudr: 91,
+    scoreEudrPts: 27,
+    scoreLegal: 20,
+    scorePago: 19,
+    scoreHistorial: 15,
+    scoreGarantia: 9,
+    scoreFraude: 3,
+    monto: 'L 750,000',
+    montoNum: 750000,
+    rec: 'APROBADO',
+    dni: '0503-1972-67890',
+    parcelas: 7,
+    cosecha: '48 qq/ha',
+    tenencia: 'Título registrado',
+    deforestacion: 'Sin pérdida forestal',
+    ndvi: 0.82,
+    historial: [
+      { mes: 'Mar 2025', qq: 245 },
+      { mes: 'Jun 2025', qq: 258 },
+      { mes: 'Sep 2025', qq: 231 },
+      { mes: 'Dic 2025', qq: 252 },
+    ],
+    condiciones: [
+      { tipo: 'ok', texto: '7 parcelas tituladas — mayor productor del municipio de Santa Rosa' },
+      { tipo: 'ok', texto: 'NDVI premium (0.82) — café de especialidad con potencial de precio diferenciado' },
+      { tipo: 'ok', texto: 'Miembro de IHCAFE — acceso a asistencia técnica y seguros agrícolas' },
+      { tipo: 'ok', texto: 'DDS EUDR aprobado — sin alertas de deforestación en 10+ años de registros' },
+      { tipo: 'warn', texto: 'Nota: historia de fraude detectada en sistema antiguo (2019) — caso cerrado y subsanado' },
+    ],
+    tasaSugerida: '11%',
+    plazo: '60 meses',
+  },
+  {
+    id: 8,
+    nombre: 'Elsa Marleny Torres Padilla',
+    municipio: 'Copán Ruinas',
+    departamento: 'Copán',
+    cultivo: 'Cacao',
+    area: 16.3,
+    score: 42,
+    eudr: 38,
+    scoreEudrPts: 11,
+    scoreLegal: 9,
+    scorePago: 8,
+    scoreHistorial: 7,
+    scoreGarantia: 5,
+    scoreFraude: 2,
+    monto: '—',
+    montoNum: 0,
+    rec: 'RECHAZADO',
+    dni: '0504-2000-12345',
+    parcelas: 2,
+    cosecha: '8 qq/ha',
+    tenencia: 'Sin documentación',
+    deforestacion: '2.8 ha detectada (2023-2024)',
+    ndvi: 0.39,
+    historial: [
+      { mes: 'Mar 2025', qq: 18 },
+      { mes: 'Jun 2025', qq: 14 },
+      { mes: 'Sep 2025', qq: 16 },
+      { mes: 'Dic 2025', qq: 12 },
+    ],
+    condiciones: [
+      { tipo: 'bad', texto: 'Sin documentación de tenencia de tierra — parcelas no inscritas' },
+      { tipo: 'bad', texto: 'Deforestación activa: 2.8 ha en 2023 y 2024 — incumple EUDR' },
+      { tipo: 'bad', texto: 'NDVI crítico (0.39) — posible abandono de cultivo o conversión de uso de suelo' },
+      { tipo: 'bad', texto: 'No reúne condiciones mínimas para crédito agrícola en este ciclo' },
+      { tipo: 'warn', texto: 'Recomendación: solicitar regularización de tenencia y plan de restauración antes del ciclo 2027' },
+    ],
+    tasaSugerida: 'N/A',
+    plazo: 'N/A',
+  },
+];
+
+// ─────────────────────────────────────────
+//  NAVEGACIÓN
+// ─────────────────────────────────────────
+function irVista(nombre) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('activa'));
+  document.getElementById('vista-' + nombre).classList.add('activa');
+
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('activo'));
+  const mapa = { dashboard: 0, lista: 1, portafolio: 2, distribucion: 3 };
+  const items = document.querySelectorAll('.nav-item');
+  if (mapa[nombre] !== undefined) items[mapa[nombre]].classList.add('activo');
+
+  const titulos = {
+    dashboard: 'Panel de Scoring Crediticio',
+    lista: 'Evaluación Crediticia — Productores',
+    portafolio: 'Portafolio de Crédito Agrícola',
+    distribucion: 'Distribución del Score Crediticio',
+    detalle: 'Ficha de Scoring — Productor',
+  };
+  document.getElementById('topbar-title').textContent = titulos[nombre] || 'ADG Campo';
+}
+
+// ─────────────────────────────────────────
+//  UTILIDADES
+// ─────────────────────────────────────────
+function colorScore(s) {
+  return s >= 70 ? 'verde' : s >= 50 ? 'amarillo' : 'rojo';
+}
+
+function clasificacion(s) {
+  if (s >= 90) return { label: 'EXCELENTE', color: '#4ade80' };
+  if (s >= 80) return { label: 'MUY BUENO', color: '#4ade80' };
+  if (s >= 70) return { label: 'BUENO', color: '#4ade80' };
+  if (s >= 60) return { label: 'REGULAR', color: '#fbbf24' };
+  if (s >= 50) return { label: 'DEFICIENTE', color: '#fbbf24' };
+  return { label: 'ALTO RIESGO', color: '#f87171' };
+}
+
+function recTag(rec) {
+  const m = { APROBADO: 'rec-aprobado', REVISION: 'rec-revision', RECHAZADO: 'rec-rechazado' };
+  const t = { APROBADO: '✓ Aprobado', REVISION: '⚠ Revisión', RECHAZADO: '✗ Rechazado' };
+  return `<span class="recomendacion-tag ${m[rec]}">${t[rec]}</span>`;
+}
+
+function fillBar(score, max) {
+  const pct = Math.round((score / max) * 100);
+  const cls = pct >= 70 ? 'fill-verde' : pct >= 50 ? 'fill-amarillo' : 'fill-rojo';
+  return { pct, cls };
+}
+
+// ─────────────────────────────────────────
+//  RENDER TABLA RESUMEN (dashboard)
+// ─────────────────────────────────────────
+function renderTablaResumen() {
+  const tbody = document.getElementById('tabla-resumen');
+  const primeros5 = productores.slice(0, 5);
+  tbody.innerHTML = primeros5.map(p => {
+    const c = colorScore(p.score);
+    return `<tr onclick="abrirDetalle(${p.id})">
+      <td>${p.nombre}</td>
+      <td class="td-muted">${p.municipio}</td>
+      <td class="td-mono">${p.area} ha</td>
+      <td><span class="score-pill ${c}"><span class="dot ${c}"></span>${p.score}/100</span></td>
+      <td class="td-mono" style="color:${p.eudr>=80?'#4ade80':p.eudr>=50?'#fbbf24':'#f87171'}">${p.eudr}</td>
+      <td>${recTag(p.rec)}</td>
+      <td class="td-mono" style="color:var(--verde-luz)">${p.monto}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────
+//  RENDER TABLA LISTA
+// ─────────────────────────────────────────
+function renderTablaLista() {
+  const tbody = document.getElementById('tabla-lista');
+  tbody.innerHTML = productores.map((p, i) => {
+    const c = colorScore(p.score);
+    return `<tr onclick="abrirDetalle(${p.id})">
+      <td class="td-muted td-mono">${String(i+1).padStart(2,'0')}</td>
+      <td><span style="font-weight:500">${p.nombre}</span></td>
+      <td class="td-muted">${p.municipio}</td>
+      <td class="td-muted">${p.cultivo}</td>
+      <td class="td-mono">${p.area} ha</td>
+      <td><span class="score-pill ${c}"><span class="dot ${c}"></span>${p.score}/100</span></td>
+      <td class="td-mono" style="color:${p.eudr>=80?'#4ade80':p.eudr>=50?'#fbbf24':'#f87171'}">${p.eudr}/100</td>
+      <td>${recTag(p.rec)}</td>
+      <td class="td-mono" style="color:var(--verde-luz);font-weight:600">${p.monto}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────
+//  RENDER LISTAS DASHBOARD (distribución)
+// ─────────────────────────────────────────
+function renderListasDistribucion() {
+  const aptos = productores.filter(p => p.score >= 70);
+  const revision = productores.filter(p => p.score >= 50 && p.score < 70);
+  const riesgo = productores.filter(p => p.score < 50);
+
+  function itemHTML(p) {
+    return `<div onclick="abrirDetalle(${p.id})" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;cursor:pointer;margin-bottom:4px;transition:background .1s" onmouseover="this.style.background='rgba(77,184,118,0.06)'" onmouseout="this.style.background='none'">
+      <span style="font-size:12px;color:var(--texto)">${p.nombre.split(' ').slice(0,2).join(' ')}</span>
+      <span style="font-family:'DM Mono',monospace;font-size:12px;color:${colorScore(p.score)==='verde'?'#4ade80':colorScore(p.score)==='amarillo'?'#fbbf24':'#f87171'}">${p.score}</span>
+    </div>`;
+  }
+
+  document.getElementById('lista-aptos').innerHTML = aptos.map(itemHTML).join('');
+  document.getElementById('lista-revision').innerHTML = revision.map(itemHTML).join('');
+  document.getElementById('lista-riesgo').innerHTML = riesgo.map(itemHTML).join('');
+}
+
+// ─────────────────────────────────────────
+//  ABRIR DETALLE PRODUCTOR
+// ─────────────────────────────────────────
+function abrirDetalle(id) {
+  const p = productores.find(x => x.id === id);
+  if (!p) return;
+
+  document.getElementById('detalle-nombre').textContent = p.nombre;
+  document.getElementById('detalle-sub').textContent =
+    `${p.municipio}, ${p.departamento} · ${p.cultivo} · ${p.area} ha · DNI: ${p.dni}`;
+
+  const cls = clasificacion(p.score);
+  const montoBoxCls = p.rec === 'RECHAZADO' ? 'rojo-box' : p.rec === 'REVISION' ? 'amarillo-box' : '';
+
+  // Score gauge SVG
+  const angle = (p.score / 100) * 180;
+  const rad = (angle - 90) * Math.PI / 180;
+  const cx = 100, cy = 100, r = 80;
+  const x2 = cx + r * Math.cos(rad);
+  const y2 = cy + r * Math.sin(rad);
+  const gaugeColor = p.score >= 70 ? '#4ade80' : p.score >= 50 ? '#fbbf24' : '#f87171';
+
+  // Build arc path
+  const startAngle = -180 * Math.PI / 180;
+  const endAngle = (angle - 90) * Math.PI / 180;
+  const largeArc = angle > 90 ? 1 : 0;
+  const sx = cx + r * Math.cos(startAngle);
+  const sy = cy + r * Math.sin(startAngle);
+  const ex = cx + r * Math.cos(endAngle);
+  const ey = cy + r * Math.sin(endAngle);
+
+  const svg = `<svg viewBox="0 0 200 110" class="gauge-svg">
+    <path d="M ${cx-r},${cy} A ${r},${r} 0 0,1 ${cx+r},${cy}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="14" stroke-linecap="round"/>
+    <path d="M ${cx-r},${cy} A ${r},${r} 0 ${largeArc},1 ${ex},${ey}" fill="none" stroke="${gaugeColor}" stroke-width="14" stroke-linecap="round" opacity="0.9"/>
+    <circle cx="${ex}" cy="${ey}" r="6" fill="${gaugeColor}"/>
+    <text x="${cx-r+2}" y="${cy+18}" font-size="9" fill="rgba(255,255,255,0.3)" font-family="DM Mono">0</text>
+    <text x="${cx+r-14}" y="${cy+18}" font-size="9" fill="rgba(255,255,255,0.3)" font-family="DM Mono">100</text>
+    <text x="${cx}" y="${cy-20}" font-size="9" fill="rgba(255,255,255,0.3)" font-family="DM Mono" text-anchor="middle">50</text>
+  </svg>`;
+
+  const { pct: pctEudr, cls: clsEudr } = fillBar(p.scoreEudrPts, 30);
+  const { pct: pctLegal, cls: clsLegal } = fillBar(p.scoreLegal, 20);
+  const { pct: pctPago, cls: clsPago } = fillBar(p.scorePago, 20);
+  const { pct: pctHist, cls: clsHist } = fillBar(p.scoreHistorial, 15);
+  const { pct: pctGar, cls: clsGar } = fillBar(p.scoreGarantia, 10);
+  const { pct: pctFraud, cls: clsFraud } = fillBar(p.scoreFraude, 5);
+
+  const maxQQ = Math.max(...p.historial.map(h => h.qq));
+
+  const html = `
+    <!-- COL 1: Gauge + Score Breakdown -->
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="card">
+        <div class="card-title">Score Crediticio Compuesto</div>
+        <div class="gauge-wrap">
+          ${svg}
+          <div class="gauge-score" style="color:${gaugeColor}">${p.score}</div>
+          <div class="gauge-label">/ 100 puntos</div>
+          <div class="gauge-clasificacion" style="color:${cls.color}">${cls.label}</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Desglose por Componente</div>
+        <div class="score-bar-row">
+          <span class="sbl">Score EUDR</span>
+          <div class="sbtrack"><div class="sbfill ${clsEudr}" style="width:${pctEudr}%"></div></div>
+          <span class="sbval" style="color:var(--texto)">${p.scoreEudrPts}/30</span>
+        </div>
+        <div class="score-bar-row">
+          <span class="sbl">Tenencia Legal</span>
+          <div class="sbtrack"><div class="sbfill ${clsLegal}" style="width:${pctLegal}%"></div></div>
+          <span class="sbval" style="color:var(--texto)">${p.scoreLegal}/20</span>
+        </div>
+        <div class="score-bar-row">
+          <span class="sbl">Capacidad Pago</span>
+          <div class="sbtrack"><div class="sbfill ${clsPago}" style="width:${pctPago}%"></div></div>
+          <span class="sbval" style="color:var(--texto)">${p.scorePago}/20</span>
+        </div>
+        <div class="score-bar-row">
+          <span class="sbl">Historial Prod.</span>
+          <div class="sbtrack"><div class="sbfill ${clsHist}" style="width:${pctHist}%"></div></div>
+          <span class="sbval" style="color:var(--texto)">${p.scoreHistorial}/15</span>
+        </div>
+        <div class="score-bar-row">
+          <span class="sbl">Valor Garantía</span>
+          <div class="sbtrack"><div class="sbfill ${clsGar}" style="width:${pctGar}%"></div></div>
+          <span class="sbval" style="color:var(--texto)">${p.scoreGarantia}/10</span>
+        </div>
+        <div class="score-bar-row">
+          <span class="sbl">Sin Fraude</span>
+          <div class="sbtrack"><div class="sbfill ${clsFraud}" style="width:${pctFraud*100/5}%"></div></div>
+          <span class="sbval" style="color:var(--texto)">${p.scoreFraude}/5</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- COL 2: Datos + Recomendación -->
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="card">
+        <div class="card-title">Datos del Productor y Parcelas</div>
+        <div class="info-dl">
+          <div class="info-row"><dt class="info-dt">Municipio</dt><dd class="info-dd">${p.municipio}, ${p.departamento}</dd></div>
+          <div class="info-row"><dt class="info-dt">Cultivo Principal</dt><dd class="info-dd">${p.cultivo}</dd></div>
+          <div class="info-row"><dt class="info-dt">Área Total</dt><dd class="info-dd">${p.area} ha (${p.parcelas} parcelas)</dd></div>
+          <div class="info-row"><dt class="info-dt">Tenencia</dt><dd class="info-dd">${p.tenencia}</dd></div>
+          <div class="info-row"><dt class="info-dt">Deforestación GFW</dt><dd class="info-dd">${p.deforestacion}</dd></div>
+          <div class="info-row"><dt class="info-dt">NDVI Promedio</dt><dd class="info-dd">${p.ndvi}</dd></div>
+          <div class="info-row"><dt class="info-dt">Rendimiento Est.</dt><dd class="info-dd">${p.cosecha}</dd></div>
+          <div class="info-row"><dt class="info-dt">Score EUDR</dt><dd class="info-dd" style="color:${p.eudr>=80?'#4ade80':p.eudr>=50?'#fbbf24':'#f87171'};font-weight:600">${p.eudr}/100</dd></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Historial de Producción (últimos 4 trimestres)</div>
+        <div style="margin-top:4px">
+          ${p.historial.map(h => `<div class="hist-row">
+            <span class="hist-mes">${h.mes}</span>
+            <div class="hist-barra-wrap"><div class="hist-barra" style="width:${Math.round((h.qq/maxQQ)*100)}%"></div></div>
+            <span class="hist-qq">${h.qq} qq</span>
+          </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Recomendación de Crédito</div>
+        <div class="monto-box ${montoBoxCls}">
+          <div class="monto-label">Monto Máximo Sugerido</div>
+          <div class="monto-valor">${p.monto}</div>
+          <div class="monto-sub">Tasa sugerida: ${p.tasaSugerida} · Plazo: ${p.plazo}</div>
+        </div>
+        <div class="cond-list" style="margin-top:16px">
+          ${p.condiciones.map(c => `<div class="cond-item cond-${c.tipo}">
+            <span class="cond-icon">${c.tipo==='ok'?'✓':c.tipo==='warn'?'⚠':'✗'}</span>
+            <span>${c.texto}</span>
+          </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('detalle-contenido').innerHTML = html;
+  irVista('detalle');
+}
+
+// ─────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────
+renderTablaResumen();
+renderTablaLista();
+renderListasDistribucion();
+</script>
+</body>
+</html>
